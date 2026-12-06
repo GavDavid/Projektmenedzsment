@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projektmenedzsment 2. ZH — Moodle PróbaZH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f52ba;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --link: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-4: #d97706;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #131c31;
+      --sidebar: #0f172a;
+      --border: #334155;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #14b8a6;
+      --chart-4: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .surface-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+    .surface-content {
+      background-color: var(--content);
+      border: 1px solid var(--card-border);
+    }
+    .surface-sidebar {
+      background-color: var(--sidebar);
+      border: 1px solid var(--border);
+    }
+    .moodle-info-box {
+      background-color: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+    }
+    .moodle-q-meta {
+      background-color: color-mix(in srgb, var(--sidebar) 75%, var(--card));
+      border: 1px solid var(--border);
+    }
+    .moodle-q-body {
+      background-color: color-mix(in srgb, var(--primary) 4%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+    }
+    .status-correct {
+      background-color: color-mix(in srgb, var(--success) 13%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+    }
+    .status-partial {
+      background-color: color-mix(in srgb, var(--warning) 14%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--warning) 48%, var(--border));
+    }
+    .status-wrong {
+      background-color: color-mix(in srgb, var(--error) 12%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--error) 45%, var(--border));
+    }
+    .input-field {
+      background-color: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.625rem;
+      font-size: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+    .input-field:disabled {
+      opacity: 0.92;
+      cursor: default;
+    }
+    .input-correct {
+      border-color: var(--success) !important;
+      background-color: color-mix(in srgb, var(--success) 10%, var(--content)) !important;
+    }
+    .input-wrong {
+      border-color: var(--error) !important;
+      background-color: color-mix(in srgb, var(--error) 10%, var(--content)) !important;
+    }
+    .nav-btn {
+      position: relative;
+      width: 38px;
+      height: 44px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 3px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .nav-btn:hover {
+      border-color: var(--primary);
+    }
+    .nav-btn.is-current {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .nav-btn .nav-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 17px;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .nav-btn.state-answered .nav-strip {
+      background-color: color-mix(in srgb, var(--muted-foreground) 45%, var(--card));
+    }
+    .nav-btn.state-partial .nav-strip {
+      background-color: color-mix(in srgb, var(--warning) 50%, var(--card));
+    }
+    .nav-btn.state-correct .nav-strip {
+      background-color: var(--success);
+      color: var(--primary-foreground);
+    }
+    .nav-btn.state-review-partial .nav-strip {
+      background-color: var(--warning);
+      color: var(--primary-foreground);
+    }
+    .nav-btn.state-wrong .nav-strip {
+      background-color: var(--error);
+      color: var(--primary-foreground);
+    }
+    .nav-flag-corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 11px 11px 0;
+      border-color: transparent var(--error) transparent transparent;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+      border-radius: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      transition: opacity 0.15s;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+      transition: background-color 0.15s;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: color-mix(in srgb, var(--secondary) 75%, var(--primary) 12%);
+    }
+    .moodle-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .moodle-table th, .moodle-table td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+    .moodle-table th {
+      background-color: var(--sidebar);
+      font-weight: 600;
+    }
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--card-border);
+      background-color: var(--card);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .option-row:hover {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 6%, var(--card));
+    }
+    .option-row.is-selected {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, var(--card));
+    }
+    svg text {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="min-w-0"></div>
+
+  <!-- Z-TABLE MODAL -->
+  <div id="z-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6" style="background: rgba(0,0,0,0.55);">
+    <div class="surface-card rounded-xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--sidebar)]">
+        <div>
+          <h3 class="font-bold text-base">Standard normális eloszlás (z) táblázat</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Példatár 14. függelék — PERT valószínűség-számításhoz</p>
+        </div>
+        <button onclick="toggleZModal(false)" class="btn-secondary text-xs px-3 py-1.5">Bezárás ✕</button>
+      </div>
+      <div class="px-4 pt-3 pb-2 flex flex-wrap items-center gap-2 border-b border-[var(--border)]">
+        <button id="z-tab-cdf" onclick="setZTab('cdf')" class="btn-primary text-xs px-3 py-1.5">Φ(z) = P(Z ≤ z) — Eloszlásfüggvény</button>
+        <button id="z-tab-tail" onclick="setZTab('tail')" class="btn-secondary text-xs px-3 py-1.5">1 − Φ(z) = P(Z ≥ z) — Felső farok</button>
+        <span class="text-xs text-[var(--muted-foreground)] ml-auto">Szimmetria: Φ(−z) = 1 − Φ(z)</span>
+      </div>
+      <div id="z-table-container" class="p-4 overflow-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRM SUBMIT MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.55);">
+    <div class="surface-card rounded-xl max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--sidebar)]">
+        <h3 class="font-bold text-base">Összes leadása és befejezés</h3>
+      </div>
+      <div class="p-5 space-y-3 text-sm">
+        <p>Biztosan leadod a próbálkozást és lezárod a 2. ZH tesztet?</p>
+        <div id="confirm-warning" class="text-xs rounded-lg p-3 status-partial hidden"></div>
+        <p class="text-xs text-[var(--muted-foreground)]">Leadás után azonnal megkapod a részletes pontszámot, a témakörönkénti kiértékelést és minden kérdés lépésről lépésre kidolgozott mintamegoldását.</p>
+      </div>
+      <div class="px-5 py-3 border-t border-[var(--border)] flex justify-end gap-2 bg-[var(--sidebar)]">
+        <button onclick="closeConfirmModal()" class="btn-secondary text-xs">Mégse</button>
+        <button onclick="confirmFinishExam()" class="btn-primary text-xs">Összes leadása és kiértékelés</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE NAVIGATOR DRAWER -->
+  <div id="mobile-nav-modal" class="fixed inset-0 z-40 hidden lg:hidden" style="background: rgba(0,0,0,0.5);">
+    <div class="surface-sidebar w-80 max-w-[90vw] h-full ml-auto p-4 overflow-y-auto flex flex-col gap-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <span class="font-bold text-sm">Teszt navigáció</span>
+        <button onclick="toggleMobileNav(false)" class="btn-secondary text-xs px-2.5 py-1">Bezárás ✕</button>
+      </div>
+      <div id="mobile-nav-content"></div>
+    </div>
+  </div>
+
+<script>
+// =====================================================================
+//  INLINE SVG DIAGRAMS (Semantic CSS vars, min 12px font)
+// =====================================================================
+function svgQ13Graph() {
+  return `
+  <div class="w-full overflow-x-auto my-3">
+    <svg viewBox="0 0 640 245" class="w-full max-w-[640px] mx-auto block" role="img" aria-label="Irányított súlyozott gráf">
+      <defs>
+        <marker id="arr13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+        </marker>
+      </defs>
+      <!-- Edges -->
+      <!-- S(60,122) A(200,52) B(200,192) C(385,52) D(385,192) T(565,122) -->
+      <line x1="80" y1="112" x2="177" y2="63" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="80" y1="132" x2="177" y2="181" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="200" y1="76" x2="200" y2="165" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="224" y1="52" x2="358" y2="52" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="220" y1="177" x2="365" y2="69" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="224" y1="192" x2="358" y2="192" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="385" y1="76" x2="385" y2="165" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="408" y1="62" x2="541" y2="112" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+      <line x1="408" y1="182" x2="541" y2="132" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr13)" />
+
+      <!-- Weight pills -->
+      ${[
+        [124, 73, '4'], [124, 174, '7'], [182, 122, '2'],
+        [292, 36, '4'], [295, 114, '1'], [292, 212, '5'],
+        [404, 122, '3'], [480, 73, '6'], [480, 174, '6']
+      ].map(([x,y,w]) => `
+        <rect x="${x-12}" y="${y-11}" width="24" height="22" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.2" />
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">${w}</text>
+      `).join('')}
+
+      <!-- Nodes -->
+      ${[
+        [60, 122, 'S', true], [200, 52, 'A', false], [200, 192, 'B', false],
+        [385, 52, 'C', false], [385, 192, 'D', false], [565, 122, 'T', true]
+      ].map(([x,y,label,hl]) => `
+        <circle cx="${x}" cy="${y}" r="22" fill="${hl ? 'var(--primary)' : 'var(--card)'}" stroke="${hl ? 'var(--primary)' : 'var(--foreground)'}" stroke-width="2" />
+        <text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${hl ? 'var(--primary-foreground)' : 'var(--foreground)'}">${label}</text>
+      `).join('')}
+    </svg>
+  </div>`;
+}
+
+function svgQ15AoA() {
+  return `
+  <div class="w-full overflow-x-auto my-3">
+    <svg viewBox="0 0 680 265" class="w-full max-w-[680px] mx-auto block" role="img" aria-label="AoA CPM háló">
+      <defs>
+        <marker id="arr15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+        </marker>
+      </defs>
+      <!-- Nodes: 1(55,140) 2(200,62) 3(200,210) 4(370,136) 5(500,140) 6(625,140) -->
+      <!-- K (1->6) curved top arc -->
+      <path d="M 67 119 Q 340 -22 612 119" fill="none" stroke="var(--chart-4)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr15)" />
+      <rect x="308" y="16" width="66" height="22" rx="6" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.2" />
+      <text x="341" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-4)">K (18)</text>
+
+      <!-- Regular edges -->
+      <line x1="75" y1="129" x2="178" y2="73" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <line x1="75" y1="150" x2="178" y2="199" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <line x1="222" y1="71" x2="348" y2="126" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <!-- D (2->5) slight upper curve -->
+      <path d="M 224 62 Q 365 55 480 126" fill="none" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <line x1="222" y1="200" x2="348" y2="146" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <!-- F (3->5) slight lower curve -->
+      <path d="M 224 214 Q 365 225 482 156" fill="none" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <line x1="394" y1="137" x2="474" y2="139" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+      <line x1="524" y1="140" x2="599" y2="140" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr15)" />
+
+      <!-- Edge labels -->
+      ${[
+        [118, 92, 'A (6)'], [118, 187, 'B (4)'],
+        [283, 108, 'C (7)'], [360, 74, 'D (13)'],
+        [296, 174, 'E (3)'], [362, 212, 'F (10)'],
+        [434, 122, 'G (4)'], [562, 122, 'H (5)']
+      ].map(([x,y,txt]) => `
+        <rect x="${x-27}" y="${y-11}" width="54" height="22" rx="5" fill="var(--card)" stroke="var(--border)" stroke-width="1.1" />
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${txt}</text>
+      `).join('')}
+
+      <!-- Event Nodes -->
+      ${[
+        [55, 140, '1'], [200, 62, '2'], [200, 210, '3'],
+        [370, 136, '4'], [500, 140, '5'], [625, 140, '6']
+      ].map(([x,y,lbl]) => `
+        <circle cx="${x}" cy="${y}" r="22" fill="var(--card)" stroke="var(--primary)" stroke-width="2.2" />
+        <text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--foreground)">${lbl}</text>
+      `).join('')}
+    </svg>
+  </div>`;
+}
+
+function svgQ19ResourceBars() {
+  const vals = [6, 5, 3, 2, 1, 4, 5, 4];
+  const barW = 48, gap = 16, baseY = 172, scale = 21;
+  return `
+  <div class="w-full overflow-x-auto my-3">
+    <svg viewBox="0 0 560 205" class="w-full max-w-[560px] mx-auto block" role="img" aria-label="Napi alapterhelés oszlopdiagram">
+      <!-- Grid lines -->
+      ${[0,2,4,6].map(g => {
+        const y = baseY - g * scale;
+        return `
+          <line x1="42" y1="${y}" x2="545" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${g===0?'':'4 4'}" />
+          <text x="32" y="${y+4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${g}</text>
+        `;
+      }).join('')}
+      <text x="14" y="22" font-size="12" font-weight="600" fill="var(--muted-foreground)">Fő</text>
+      <!-- Bars -->
+      ${vals.map((v, i) => {
+        const x = 52 + i * (barW + gap);
+        const h = v * scale;
+        const y = baseY - h;
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="color-mix(in srgb, var(--chart-1) 78%, var(--card))" stroke="var(--chart-1)" stroke-width="1.5" />
+          <text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">${v}</text>
+          <text x="${x + barW/2}" y="${baseY + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${i+1}. nap</text>
+        `;
+      }).join('')}
+    </svg>
+  </div>`;
+}
+
+function svgQ20DecisionTree() {
+  return `
+  <div class="w-full overflow-x-auto my-3">
+    <svg viewBox="0 0 740 315" class="w-full max-w-[740px] mx-auto block" role="img" aria-label="Döntési fa beruházási feladathoz">
+      <!-- Root Decision Square (35, 148) -->
+      <!-- Branch A: Teljes kapacitású -> Chance a (230, 68) -->
+      <line x1="50" y1="142" x2="215" y2="68" stroke="var(--foreground)" stroke-width="2" />
+      <text x="115" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Teljes gyár</text>
+      <text x="128" y="106" text-anchor="middle" font-size="12" fill="var(--error)">−520 M Ft</text>
+
+      <!-- Chance a outcomes -->
+      <line x1="244" y1="58" x2="450" y2="24" stroke="var(--muted-foreground)" stroke-width="1.8" />
+      <line x1="245" y1="68" x2="450" y2="68" stroke="var(--muted-foreground)" stroke-width="1.8" />
+      <line x1="244" y1="78" x2="450" y2="112" stroke="var(--muted-foreground)" stroke-width="1.8" />
+      <text x="345" y="34" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Magas (p=0,5)</text>
+      <text x="458" y="28" font-size="12" font-weight="700" fill="var(--foreground)">960 M Ft</text>
+      <text x="345" y="62" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Közepes (p=0,3)</text>
+      <text x="458" y="72" font-size="12" font-weight="700" fill="var(--foreground)">500 M Ft</text>
+      <text x="345" y="108" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Alacsony (p=0,2)</text>
+      <text x="458" y="116" font-size="12" font-weight="700" fill="var(--foreground)">200 M Ft</text>
+
+      <!-- Branch B: Moduláris gyár -> Chance b (200, 224) -->
+      <line x1="50" y1="158" x2="186" y2="224" stroke="var(--foreground)" stroke-width="2" />
+      <text x="108" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Moduláris</text>
+      <text x="105" y="224" text-anchor="middle" font-size="12" fill="var(--error)">−180 M Ft</text>
+
+      <!-- Chance b -> Top (Magas 0,6, +120) -> Decision 2 (372, 186) -->
+      <line x1="214" y1="218" x2="358" y2="186" stroke="var(--muted-foreground)" stroke-width="1.8" />
+      <text x="283" y="185" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Magas (0,6)</text>
+      <text x="288" y="216" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">1–2. év: +120</text>
+
+      <!-- Chance b -> Bottom (Alacsony 0,4 -> 150) -->
+      <line x1="213" y1="233" x2="375" y2="288" stroke="var(--muted-foreground)" stroke-width="1.8" />
+      <text x="278" y="275" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Alacsony (0,4)</text>
+      <text x="382" y="292" font-size="12" font-weight="700" fill="var(--foreground)">150 M Ft (10 év)</text>
+
+      <!-- Decision 2 -> Bővítés (-200) -> Chance c (530, 152) -->
+      <line x1="386" y1="178" x2="516" y2="152" stroke="var(--foreground)" stroke-width="1.8" />
+      <text x="448" y="147" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">Bővítés</text>
+      <text x="454" y="182" text-anchor="middle" font-size="12" fill="var(--error)">−200</text>
+      <!-- Chance c outcomes -->
+      <line x1="544" y1="145" x2="640" y2="130" stroke="var(--muted-foreground)" stroke-width="1.6" />
+      <line x1="544" y1="158" x2="640" y2="173" stroke="var(--muted-foreground)" stroke-width="1.6" />
+      <text x="592" y="128" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0,8</text>
+      <text x="646" y="134" font-size="12" font-weight="700" fill="var(--foreground)">700 M Ft</text>
+      <text x="592" y="182" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0,2</text>
+      <text x="646" y="177" font-size="12" font-weight="700" fill="var(--foreground)">100 M Ft</text>
+
+      <!-- Decision 2 -> Nincs bővítés (0) -> Chance d (530, 236) -->
+      <line x1="386" y1="194" x2="516" y2="236" stroke="var(--foreground)" stroke-width="1.8" />
+      <text x="456" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">Nem bővít</text>
+      <text x="446" y="236" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0 M Ft</text>
+      <!-- Chance d outcomes -->
+      <line x1="544" y1="230" x2="640" y2="216" stroke="var(--muted-foreground)" stroke-width="1.6" />
+      <line x1="544" y1="242" x2="640" y2="258" stroke="var(--muted-foreground)" stroke-width="1.6" />
+      <text x="592" y="214" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0,8</text>
+      <text x="646" y="220" font-size="12" font-weight="700" fill="var(--foreground)">350 M Ft</text>
+      <text x="592" y="266" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0,2</text>
+      <text x="646" y="262" font-size="12" font-weight="700" fill="var(--foreground)">100 M Ft</text>
+
+      <!-- Decision squares & Chance circles -->
+      <rect x="22" y="136" width="28" height="28" rx="3" fill="var(--primary)" />
+      <text x="36" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary-foreground)">1</text>
+
+      <rect x="358" y="172" width="28" height="28" rx="3" fill="var(--primary)" />
+      <text x="372" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary-foreground)">2</text>
+
+      ${[[230,68,'a'],[200,224,'b'],[530,152,'c'],[530,236,'d']].map(([x,y,lbl]) => `
+        <circle cx="${x}" cy="${y}" r="15" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2.2" />
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">${lbl}</text>
+      `).join('')}
+    </svg>
+  </div>`;
+}
+
+function svgQ22MPM() {
+  return `
+  <div class="w-full overflow-x-auto my-3">
+    <svg viewBox="0 0 670 250" class="w-full max-w-[670px] mx-auto block" role="img" aria-label="MPM (AoN) hálóterv">
+      <defs>
+        <marker id="arr22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+        </marker>
+      </defs>
+      <!-- Boxes: A(20,96,104,58) B(265,24,114,58) C(265,168,114,58) D(530,24,118,58) E(530,168,118,58) -->
+      <!-- Arrows -->
+      <line x1="124" y1="110" x2="261" y2="57" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+      <line x1="124" y1="140" x2="261" y2="192" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+      <line x1="379" y1="53" x2="526" y2="53" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+      <line x1="379" y1="197" x2="526" y2="197" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+      <!-- Cross arrows: B -> E and C -> D -->
+      <line x1="379" y1="68" x2="526" y2="180" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+      <line x1="379" y1="182" x2="526" y2="70" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr22)" />
+
+      <!-- Edge labels -->
+      ${[
+        [185, 68, 'KK 2'], [185, 182, 'KB 6'],
+        [452, 36, 'BK 0'], [452, 218, 'BK 2'],
+        [414, 95, 'BB 3'], [414, 155, 'BB 4']
+      ].map(([x,y,txt]) => `
+        <rect x="${x-24}" y="${y-11}" width="48" height="22" rx="5" fill="var(--card)" stroke="var(--border)" stroke-width="1.1" />
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${txt}</text>
+      `).join('')}
+
+      <!-- Activity Boxes -->
+      ${[
+        [20, 96, 104, 'A', 'D = 4 hét', 'R = 80 mó'],
+        [265, 24, 114, 'B', 'D = 5 hét', 'R = 100 mó'],
+        [265, 168, 114, 'C', 'D = 3 hét', 'R = 90 mó'],
+        [530, 24, 118, 'D', 'D = 4 hét', 'R = 120 mó'],
+        [530, 168, 118, 'E', 'D = 5 hét', 'R = 150 mó']
+      ].map(([x,y,w,name,d,r]) => `
+        <rect x="${x}" y="${y}" width="${w}" height="58" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+        <line x1="${x}" y1="${y+23}" x2="${x+w}" y2="${y+23}" stroke="var(--border)" stroke-width="1" />
+        <text x="${x+w/2}" y="${y+17}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">${name} (${d})</text>
+        <text x="${x+w/2}" y="${y+44}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">${r}</text>
+      `).join('')}
+    </svg>
+  </div>`;
+}
+
+// =====================================================================
+//  EXAM DATA: 22 QUESTIONS, EXACTLY 45.00 POINTS
+// =====================================================================
+const TOPICS = [
+  { id: 'alapok', name: 'Alapok, Siker, PMBOK, Agilis', doc: '01_Alapok_Siker_PMBOK_Agilis_Szervezet_Stakeholder.md' },
+  { id: 'szervezet', name: 'Szervezet, RACI, Költségbecslés, Stakeholder', doc: '01_Alapok_Siker_PMBOK_Agilis_Szervezet_Stakeholder.md' },
+  { id: 'graf', name: 'Gráfelmélet és Megelőzési listák', doc: '02_Grafelmelet_es_Halozati_Algoritmusok.md' },
+  { id: 'halo', name: 'Hálótervezés (CPM, PERT, PDM, Crashing)', doc: '03_Halotervezes_CPM_PERT_MPM_GERT_Crashing.md' },
+  { id: 'evm', name: 'Erőforrás, Kockázat, PPM, Szerződés, EVM & ES', doc: '04_Eroforras_Kockazat_PPM_Szerzodesek_EVM_ES.md' }
+];
+
+const QUESTIONS = [
+  // ==================== SECTION I: THEORY (12 QUESTIONS, 14.00 POINTS) ====================
+  {
+    id: 1, section: 1, topic: 'alapok', points: 1.0, type: 'radio',
+    title: 'Projekt vs. folyamat és kompetencia-arányok',
+    prompt: 'Melyik állítás <strong>IGAZ</strong> a projekt és a termelés (folyamat) elhatárolásával, valamint a projekt komplexitásával összefüggő kompetencia-arányokkal kapcsolatban?',
+    options: [
+      { id: 'a', text: 'A projekt jellemzően a vonali szervezet része, homogénebb csapattal és alacsonyabb bizonytalansággal működik, mint az ismétlődő termelés.' },
+      { id: 'b', text: 'A projekt a vonali szervezeten kívüli, egyszeri lehetőség és nagyobb bizonytalanságú; a projekt komplexitásának növekedésével a szükséges szakmai kompetencia aránya csökken, míg a projektmenedzsment (+ üzleti) kompetencia aránya nő.' },
+      { id: 'c', text: 'A PMI definíciója szerint a projekt két legfontosabb kulcsfogalma a „profitábilis” és az „ismétlődő”; növekvő komplexitásnál kizárólag a szakmai kompetencia aránya nő.' },
+      { id: 'd', text: 'A Cooke–Davies modell alapján a termelésmenedzsment hozza létre az új terméket/szolgáltatást, míg a projektmenedzsment csak a status quo fenntartásáért felel.' }
+    ],
+    correct: 'b',
+    explanation: 'A projekt új terméket/folyamatot hoz létre, egyszeri, heterogénebb csapatú, nagyobb bizonytalanságú és a vonali szervezeten kívüli (megkérdőjelezheti a status quót). A PMI két kulcsfogalma: <b>ideiglenes és egyedi</b>. A 3 kompetencia-dimenzióban (PM, üzleti, szakmai) növekvő komplexitásnál a <b>szakmai kompetencia aránya csökken</b>, a <b>PM (+ üzleti) kompetencia aránya nő</b>.'
+  },
+  {
+    id: 2, section: 1, topic: 'alapok', points: 1.5, type: 'multi',
+    title: 'Empirikus projektsiker-dilemmák (több helyes válasz)',
+    prompt: 'Az előadáson tárgyalt 5 empirikus sikerdilemma alapján jelöld meg az <strong>ÖSSZES IGAZ</strong> állítást! <span class="text-xs text-[var(--muted-foreground)]">(Moodle részpontozás: helyes válaszokért részpont, hibásért levonás, min. 0 pont.)</span>',
+    options: [
+      { id: 'a', text: 'A vasháromszög (hatékonyság) a projektsiker szórásának mindössze 36,2%-át (R² = 0,362) magyarázza meg.' },
+      { id: 'b', text: 'A tervezési ráfordítás részaránya és a projektsiker között fordított U-görbe figyelhető meg, amelynek optimuma kb. 25%-nál található (a gyakorlati ~15,3%-os átlaggal szemben).' },
+      { id: 'c', text: 'A projektek 37%-a teljesíti egyszerre a költségvetést, a határidőt ÉS a beígért üzleti hasznokat.' },
+      { id: 'd', text: 'A nyereséges és veszteséges projektek szétválasztásánál a minőség (p = 0,010) és az idő (p = 0,013) szignifikánsnak bizonyult, míg a költség (p = 0,405) nem volt szignifikáns.' },
+      { id: 'e', text: 'A hosszú távú sikerhez szükséges minimum-küszöbök (7-es skálán) az időnél a legmagasabbak (4), a minőségnél pedig a legalacsonyabbak (2).' }
+    ],
+    correct: ['a', 'b', 'd'],
+    explanation: '<b>Igaz: A, B, D.</b> A C hamis, mert a három feltételt egyszerre csak a projektek <b>0,5%-a</b> teljesíti („hibátlanság”); a 37% a PMI 2025-ös felmérésének vegyes („szürke zóna”) aránya (50% sikeres / 37% vegyes / 13% kudarc). Az E fordítva van: a minimum-küszöbök <b>Idő = 2, Költség = 3, PM-hatás = 3, Minőség = 4</b> — a késés megbocsáthatóbb, a rossz minőség nem!'
+  },
+  {
+    id: 3, section: 1, topic: 'alapok', points: 1.5, type: 'matching',
+    title: 'PMBOK kiadások, szervezetek és érettségi modellek',
+    prompt: 'Párosítsd az alábbi fogalmakat a hozzájuk tartozó pontos jellemzővel!',
+    choices: [
+      '12 alapelv + 8 teljesítménytartomány; fókuszban az értékteremtés (Value Delivery System) és a tailoring',
+      '6 alapelv + 7 teljesítménytartomány + 40 modernizált, nem előíró folyamat; bővített MI és PMO szerep',
+      'A világ első PM-szövetsége (európai gyökerű), 4-szintű (A–D) kompetenciaminősítéssel',
+      '5 szint: Common Language → Common Processes → Singular Methodology → Benchmarking → Continuous Improvement',
+      '10 tudásterület, 49 folyamat (kizárólag folyamat-alapú, ITTO szerkezet)',
+      'Az USA-beli szervezet 5-szintű szoftverfejlesztési érettségi modellje (CMMI)'
+    ],
+    pairs: [
+      { id: 'p1', label: 'PMBOK 7. kiadás (2021)', correct: '12 alapelv + 8 teljesítménytartomány; fókuszban az értékteremtés (Value Delivery System) és a tailoring' },
+      { id: 'p2', label: 'PMBOK 8. kiadás (2025)', correct: '6 alapelv + 7 teljesítménytartomány + 40 modernizált, nem előíró folyamat; bővített MI és PMO szerep' },
+      { id: 'p3', label: 'IPMA', correct: 'A világ első PM-szövetsége (európai gyökerű), 4-szintű (A–D) kompetenciaminősítéssel' },
+      { id: 'p4', label: 'Kerzner PMM érettségi modell', correct: '5 szint: Common Language → Common Processes → Singular Methodology → Benchmarking → Continuous Improvement' }
+    ],
+    explanation: 'PMBOK 6 (2017): 10 KA / 49 folyamat; <b>PMBOK 7 (2021)</b>: 12 alapelv + 8 teljesítménytartomány; <b>PMBOK 8 (2025)</b>: 6 alapelv + 7 teljesítménytartomány + 40 modernizált, nem előíró folyamat. Az <b>IPMA</b> a világ első PM-szövetsége (A–D szintek). <b>Kerzner PMM</b> szintjei: Common Language → Common Processes → Singular Methodology → Benchmarking → Continuous Improvement.'
+  },
+  {
+    id: 4, section: 1, topic: 'alapok', points: 1.0, type: 'radio',
+    title: 'Agilis megfordított háromszög, Stacey-mátrix és Scrum',
+    prompt: 'Melyik állítás írja le <strong>HELYESEN</strong> az agilis „megfordított háromszöget”, a Stacey-mátrixot és a Scrum szerepeit?',
+    options: [
+      { id: 'a', text: 'Agilis szemléletben a terjedelem (funkciók) rögzített, az idő és költség változik; a Stacey-mátrix „Egyszerű” zónájában kötelező a Scrum.' },
+      { id: 'b', text: 'Agilis (értékvezérelt) megközelítésben az erőforrások és az idő rögzítettek, míg a funkciók (terjedelem) becsültek/változóak; a Stacey-mátrix Bonyolult és Komplex zónájában indokolt; Scrum-ban a Product Owner kezeli a Product Backlogot, a Scrum Master pedig a folyamatot facilitálja.' },
+      { id: 'c', text: 'Scrum-ban a Scrum Master osztja ki a feladatokat és hagyja jóvá a termékfunkciókat, míg az 5 Scrum esemény közé tartozik a Sprint Planning és a Risk Audit is.' },
+      { id: 'd', text: 'Az Agilis Kiáltvány szerint a szerződéses tárgyalás előbbre való az ügyféllel való együttműködésnél, és a terv szigorú követése előbbre való a változásra való reagálásnál.' }
+    ],
+    correct: 'b',
+    explanation: 'Vízesésnél (tervvezérelt) a követelmények/terjedelem rögzített; <b>agilisnál (értékvezérelt) az erőforrások és az idő rögzített</b>, a funkciók/terjedelem változó. A Stacey-mátrix <b>Bonyolult és Komplex</b> zónájában alkalmazható az agilis megközelítés. A 3 Scrum szerepkör: <b>Product Owner</b> (érték, Product Backlog), <b>Scrum Master</b> (facilitálás, akadályelhárítás), <b>Fejlesztői csapat</b>.'
+  },
+  {
+    id: 5, section: 1, topic: 'szervezet', points: 1.5, type: 'matching',
+    title: 'Költségbecslési technikák megkülönböztetése',
+    prompt: 'Párosítsd a költségbecslési módszereket a hozzájuk illő leírással! (Figyelj az <em>analóg</em> és a <em>múltbeli adatokon alapuló</em> módszer különbségére!)',
+    choices: [
+      'Egy konkrét, hasonló korábbi projekt költségét veszi alapul, és az ismert eltérésekkel (méret, komplexitás) korrigálja',
+      'Egységköltség/idő és mennyiség szorzatával (+ korrekciós tényezővel) számol, pl. 5 km × 1,2 M$/km',
+      'Minden egyes munkacsomag/modul költségét külön megbecsüli, majd összegzi; a legpontosabb, de legidőigényesebb módszer',
+      'A szervezeti adatbázis átlagait, trendjeit és benchmarkjait használja adatforrásként egyetlen azonos elődprojekt nélkül is',
+      'A felsővezetés által megadott fix költségkeretet osztja le felülről a projektfázisokra'
+    ],
+    pairs: [
+      { id: 'c1', label: 'Analóg becslés (Analogous)', correct: 'Egy konkrét, hasonló korábbi projekt költségét veszi alapul, és az ismert eltérésekkel (méret, komplexitás) korrigálja' },
+      { id: 'c2', label: 'Paraméteres becslés (Parametric)', correct: 'Egységköltség/idő és mennyiség szorzatával (+ korrekciós tényezővel) számol, pl. 5 km × 1,2 M$/km' },
+      { id: 'c3', label: 'Bottom-up (Alulról felfelé)', correct: 'Minden egyes munkacsomag/modul költségét külön megbecsüli, majd összegzi; a legpontosabb, de legidőigényesebb módszer' },
+      { id: 'c4', label: 'Múltbeli adatokon alapuló becslés', correct: 'A szervezeti adatbázis átlagait, trendjeit és benchmarkjait használja adatforrásként egyetlen azonos elődprojekt nélkül is' }
+    ],
+    explanation: 'Klasszikus ZH-különbségtétel: a <b>múltbeli adatok</b> egy <i>adatforrás</i> (szervezeti átlagok, benchmarkok), míg az <b>analóg becslés</b> egy <i>összehasonlítási módszer</i> (egy konkrét hasonló projekt korrigálása). A paraméteres egységár × mennyiség, a bottom-up alulról összegez (legpontosabb), a top-down felülről oszt szét keretet.'
+  },
+  {
+    id: 6, section: 1, topic: 'szervezet', points: 1.5, type: 'cloze',
+    title: 'RACI mátrix hibakeresés és szervezeti struktúrák',
+    prompt: `
+      <p class="mb-2">Vizsgáld meg az alábbi, hibásan elkészített <strong>RACI mátrixot</strong>, majd válaszolj a három beágyazott kérdésre!</p>
+      <div class="overflow-x-auto my-2">
+        <table class="moodle-table max-w-md">
+          <thead><tr><th>Tevékenység</th><th class="text-center">Anna</th><th class="text-center">Béla</th><th class="text-center">Csaba</th><th class="text-center">Dóra</th></tr></thead>
+          <tbody>
+            <tr><td><strong>T1 — Követelményelemzés</strong></td><td class="text-center font-mono">A</td><td class="text-center font-mono">R</td><td class="text-center font-mono">C</td><td class="text-center font-mono">–</td></tr>
+            <tr><td><strong>T2 — Rendszertervezés</strong></td><td class="text-center font-mono">A</td><td class="text-center font-mono">A</td><td class="text-center font-mono">R</td><td class="text-center font-mono">–</td></tr>
+            <tr><td><strong>T3 — Tesztelési terv</strong></td><td class="text-center font-mono">C</td><td class="text-center font-mono">A</td><td class="text-center font-mono">I</td><td class="text-center font-mono">–</td></tr>
+            <tr><td><strong>T4 — Üzembe helyezés</strong></td><td class="text-center font-mono">I</td><td class="text-center font-mono">C</td><td class="text-center font-mono">A, R</td><td class="text-center font-mono">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `,
+    fields: [
+      { id: 'f1', label: '1. Melyik tevékenységnél látható kettős számonkérhetőség (több A)?', kind: 'select', options: ['T1', 'T2', 'T3', 'T4'], correct: 'T2', points: 0.5 },
+      { id: 'f2', label: '2. Melyik tevékenységnél hiányzik a végrehajtó (R)?', kind: 'select', options: ['T1', 'T2', 'T3', 'T4'], correct: 'T3', points: 0.5 },
+      { id: 'f3', label: '3. Melyik szervezeti struktúra jellegzetessége a „Projektmenedzserek vezetője” (Manager of Project Managers) pozíció, teljes munkaidős PM-mel és PM által kezelt költségvetéssel?', kind: 'select', options: ['Funkcionális', 'Gyenge mátrix', 'Kiegyensúlyozott mátrix', 'Erős mátrix', 'Lineáris'], correct: 'Erős mátrix', points: 0.5 }
+    ],
+    explanation: 'RACI szabály: minden tevékenységhez <b>pontosan egy A</b> (Accountable) és legalább egy <b>R</b> (Responsible) szükséges! <b>T2</b>-nél két <code>A</code> van (Anna és Béla — kettős felelősség), <b>T3</b>-nál nincs <code>R</code> (ki végzi el?). (Emellett Dóra oszlopa üres — kiosztatlan csapattag.) A <i>Manager of Project Managers</i> pozíció az <b>Erős mátrix</b> szervezet jellegzetessége.'
+  },
+  {
+    id: 7, section: 1, topic: 'szervezet', points: 1.0, type: 'radio',
+    title: 'Stakeholder-elemzés: Hatalom–Érdekeltség mátrix és C/D',
+    prompt: 'A Mendelow-féle Hatalom–Érdekeltség (Power/Interest) mátrixban mi a helyes kezelési stratégia a <strong>MAGAS hatalmú, ALACSONY érdekeltségű</strong> érintettekre, és mit jelöl a <code>C</code> és <code>D</code> betű a Stakeholder Engagement Assessment Matrixban?',
+    options: [
+      { id: 'a', text: 'Működjünk szorosan együtt (Manage closely); C = költség (Cost), D = időtartam (Duration).' },
+      { id: 'b', text: 'Tartsuk elégedetten (Keep satisfied); C = jelenlegi (Current), D = kívánt (Desired) elköteleződési szint.' },
+      { id: 'c', text: 'Adjunk rendszeres tájékoztatást (Keep informed); C = kritikus (Critical), D = döntéshozó (Decider).' },
+      { id: 'd', text: 'Kövessük nyomon (Monitor); C = ügyfél (Client), D = szállító (Deliverer).' }
+    ],
+    correct: 'b',
+    explanation: 'Hatalom–Érdekeltség mátrix: <b>Magas hatalom + Alacsony érdekeltség = Tartsuk elégedetten (Keep satisfied)</b>; Magas/Magas = Szoros együttműködés; Alacsony/Magas = Rendszeres tájékoztatás; Alacsony/Alacsony = Nyomon követés. Az elköteleződési mátrixban <b>C = Current (jelenlegi)</b>, <b>D = Desired (kívánt)</b> szint.'
+  },
+  {
+    id: 8, section: 1, topic: 'graf', points: 1.0, type: 'tf',
+    title: 'Kritikus csomópont vs. kritikus tevékenység (Igaz / Hamis)',
+    prompt: 'Döntsd el az alábbi állításról, hogy <strong>Igaz</strong> vagy <strong>Hamis</strong>:<br><br><em>„Ha egy tevékenység-élű (AoA) CPM hálóban egy tevékenység kezdő- és záróeseményére is teljesül, hogy EET = LET (vagyis mindkét csomópont kritikus, eseménytartalékuk 0), akkor maga a tevékenység is biztosan kritikus.”</em>',
+    options: [
+      { id: 'true', text: 'Igaz' },
+      { id: 'false', text: 'Hamis' }
+    ],
+    correct: 'false',
+    explanation: '<b>HAMIS!</b> Klasszikus ZH-csapda (3.pdf 38–39. dia): a kritikus tevékenység szükséges és elégséges feltétele a <b>TF = LET<sub>j</sub> − EET<sub>i</sub> − D<sub>i,j</sub> = 0</b>. Ha egy él két kritikus csomópontot köt össze, de időtartama kisebb, mint a két csomópont időpontjának különbsége, akkor TF &gt; 0, tehát <b>NEM kritikus</b>!'
+  },
+  {
+    id: 9, section: 1, topic: 'evm', points: 1.0, type: 'radio',
+    title: 'PMI kockázatválasz-stratégiák (lehetőségek vs. fenyegetések)',
+    prompt: 'Egy kedvező piaci lehetőség (pozitív kockázat) kiaknázására egy erősebb szakmai partnerrel közös vállalatot (konzorciumot) alapítunk. Melyik PMI kockázatválasz-stratégiát alkalmazzuk, és melyik ennek a <strong>fenyegetés (negatív kockázat)</strong> oldali párja?',
+    options: [
+      { id: 'a', text: 'Kihasználás (Exploit) — fenyegetés párja: Elkerülés (Avoid)' },
+      { id: 'b', text: 'Fokozás (Enhance) — fenyegetés párja: Mérséklés (Mitigate)' },
+      { id: 'c', text: 'Megosztás (Share) — fenyegetés párja: Áthárítás (Transfer)' },
+      { id: 'd', text: 'Eszkaláció (Escalate) — fenyegetés párja: Elfogadás (Accept)' }
+    ],
+    correct: 'c',
+    explanation: 'Harmadik fél bevonása pozitív kockázatnál a <b>Megosztás (Share)</b> (pl. konzorcium, JV), amelynek negatív oldali tükörpárja az <b>Áthárítás (Transfer)</b> (pl. biztosítás, kötbér). További párok: Elkerülés ↔ Kihasználás; Mérséklés ↔ Fokozás; Elfogadás ↔ Elfogadás; Eszkaláció ↔ Eszkaláció.'
+  },
+  {
+    id: 10, section: 1, topic: 'evm', points: 1.0, type: 'radio',
+    title: 'Szerződéstípusok és pénzügyi elszámolási módok',
+    prompt: 'Melyik pénzügyi elszámolási mód tipikus hátránya, hogy a vállalkozó <strong>túlértékeli a bizonytalanságot</strong> (magas rejtett tartalékot épít be az ajánlati árba), és hogyan szokás ezt a szerződésben kezelni?',
+    options: [
+      { id: 'a', text: 'Költségbázisú (költség + százalék) elszámolás — kezelése fix átalánydíj bevezetésével.' },
+      { id: 'b', text: 'Árbázisú (átalányár / egységár) elszámolás — kezelése vegyes megoldással vagy csúszóár klauzulával.' },
+      { id: 'c', text: 'Célbázisú (határidőcélhoz kötött) elszámolás — kezelése a műszaki ellenőr kizárásával.' },
+      { id: 'd', text: 'Menedzsment-szerződés — kezelése a tervező és fővállalkozó szétválasztásával.' }
+    ],
+    correct: 'b',
+    explanation: 'Az <b>árbázisú (átalányár, egységár)</b> elszámolásnál a költségkockázat a vállalkozónál van, ezért a vállalkozó gyakran <b>túlértékeli a bizonytalanságot</b>; ezt vegyes megoldással vagy <b>csúszóár klauzulával</b> kezelik. A költségbázisúnál (költség+%) épp az a baj, hogy a vállalkozó nem érdekelt a költséghatékonyságban és magas az adminisztráció.'
+  },
+  {
+    id: 11, section: 1, topic: 'graf', points: 1.0, type: 'multi',
+    title: 'Gráfelmélet, MS Project korlátok és GERT (több helyes válasz)',
+    prompt: 'Jelöld meg az <strong>ÖSSZES IGAZ</strong> állítást a gráfelméleti algoritmusokról, MS Project korlátokról és hálótípusokról!',
+    options: [
+      { id: 'a', text: 'Összefüggő irányítatlan gráfban pontosan akkor létezik nyílt (nem zárt) Euler-vonal, ha pontosan 2 csúcs fokszáma páratlan.' },
+      { id: 'b', text: 'A Dijkstra-algoritmus negatív élsúlyok jelenlétében is mindig helyes legrövidebb utat ad.' },
+      { id: 'c', text: 'A Borůvka (Sollin) MST algoritmusban az egyenlő élsúlyok miatti körképződés elkerülésére a k·(q + 2q + … + (m−1)q) < 1 zavarási feltételt alkalmazzuk.' },
+      { id: 'd', text: 'MS Projectben az MSO és MFO merev (inflexible/hard) korlátok; GERT hálóban pedig egy ismétlődő hurok bemeneténél Kizáró VAGY (XOR) logikát használunk.' },
+      { id: 'e', text: 'A „függőágy” (hammock) tevékenység határozza meg az AoA háló kritikus útját és kötelező része az időelemzésnek.' }
+    ],
+    correct: ['a', 'c', 'd'],
+    explanation: '<b>Igaz: A, C, D.</b> A B hamis, mert <b>Dijkstra csak nemnegatív élsúlyokra</b> működik (negatív élekre Bellman–Ford vagy Floyd–Warshall kell!). Az E hamis, mert a <b>függőágy (hammock) nem vesz részt az időelemzésben</b> — két esemény közötti időtartamot feszít át időarányos általános költségek felosztására.'
+  },
+  {
+    id: 12, section: 1, topic: 'evm', points: 1.0, type: 'radio',
+    title: 'Erőforrás, Kockázat, PPM és Earned Schedule — Melyik HAMIS?',
+    prompt: 'Melyik állítás <strong>HAMIS</strong> az alábbiak közül?',
+    options: [
+      { id: 'a', text: 'Időkorlátos erőforrás-kiegyenlítés (simítás) esetén a kemény korlát a projekt átfutási ideje (TPT), és a cél a terhelési csúcsok csökkentése a tartalékidők terhére.' },
+      { id: 'b', text: 'A kockázat számszerűsíthető (valószínűség × hatás), míg a bizonytalanság nem; a kockázatok és a kockáztatott összeg (Amount at Stake) együttes hatása a Végrehajtás–Befejezés átmenetnél csúcsosodik ki.' },
+      { id: 'c', text: 'A hagyományos EVM SPI($) mutatója késő projektek végén hamisan 1,0-hez tart és nem időegységben mér — ezt orvosolja a Lipke-féle Earned Schedule (ES).' },
+      { id: 'd', text: 'A HP 2×2 projektkiválasztási mátrixában a magas üzleti értékű és alacsony kockázatú projekteket el kell halasztani („Elhalasztás”), míg az alacsony értékűeket azonnal indítani kell.' }
+    ],
+    correct: 'd',
+    explanation: 'A <b>D állítás HAMIS!</b> A HP 2×2 mátrixban a <b>Magas üzleti érték + Alacsony kockázat = Indítás („Good to Go”)</b>! Elhalasztás a Magas érték + Magas kockázat mezőhöz tartozik (kockázatcsökkentés céljából); Alacsony érték + Alacsony kockázat = Újrapozicionálás; Alacsony + Magas = Újragondolás.'
+  },
+
+  // ==================== SECTION II: CALCULATIONS (10 QUESTIONS, 31.00 POINTS) ====================
+  {
+    id: 13, section: 2, topic: 'graf', points: 2.5, type: 'cloze',
+    title: 'Gráfelméleti algoritmusok: MST, Dijkstra, Ford–Fulkerson, Nullitás',
+    prompt: `
+      <p>Adott az alábbi 6 csúcsú (<code>S, A, B, C, D, T</code>), 9 élű hálózat:</p>
+      ${svgQ13Graph()}
+      <p class="text-xs text-[var(--muted-foreground)] mb-3">Élek: <code>S→A(4)</code>, <code>S→B(7)</code>, <code>A→B(2)</code>, <code>A→C(4)</code>, <code>B→C(1)</code>, <code>B→D(5)</code>, <code>C→D(3)</code>, <code>C→T(6)</code>, <code>D→T(6)</code>.</p>
+    `,
+    fields: [
+      { id: 'mst', label: 'a) Irányítatlannak tekintve a Minimális Feszítőfa (MST) összsúlya:', kind: 'number', correct: 16, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'dijk_len', label: 'b) Irányítottnak tekintve a legrövidebb S → T út hossza (Dijkstra):', kind: 'number', correct: 13, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'dijk_path', label: 'c) A legrövidebb S → T út csúcsai sorrendben (pl. S-A-C-T):', kind: 'seq', correct: 'S-A-B-C-T', placeholder: 'pl. S-A-B-...', points: 0.5 },
+      { id: 'maxflow', label: 'd) Az élsúlyokat kapacitásnak tekintve a maximális folyam S → T (Ford–Fulkerson):', kind: 'number', correct: 10, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'nullitas', label: 'e) A gráf nullitása (Nullitás = |E| + c − |V|):', kind: 'number', correct: 4, tol: 0, placeholder: 'egész szám', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>MST (Kruskal):</b> <code>B-C(1)</code>, <code>A-B(2)</code>, <code>C-D(3)</code>, <code>S-A(4)</code> (<code>A-C(4)</code> és <code>B-D(5)</code> kört zár!), majd <code>C-T(6)</code> vagy <code>D-T(6)</code> ⇒ 1 + 2 + 3 + 4 + 6 = <b>16</b>.</li>
+        <li><b>Dijkstra (irányított S→T):</b> <code>S:0</code> → <code>A:4</code> (S-A) → <code>B:min(7, 4+2)=6</code> (S-A-B) → <code>C:min(4+4, 6+1)=7</code> (S-A-B-C) → <code>D:min(6+5, 7+3)=10</code> → <code>T:min(7+6, 10+6)=13</code>. Út: <b>S-A-B-C-T</b>, hossza <b>13</b>.</li>
+        <li><b>Ford–Fulkerson:</b> javítóutak: <code>S→A→C→T (Δ=4)</code>, <code>S→B→C→T (Δ=1)</code>, <code>S→B→D→T (Δ=5)</code> ⇒ 4 + 1 + 5 = <b>10</b>. Ellenőrzés minimális vágással: <code>S_halmaz={S,A,B}</code>, <code>T_halmaz={C,D,T}</code>, élek: <code>A→C(4) + B→C(1) + B→D(5) = 10</code> ✓.</li>
+        <li><b>Nullitás:</b> |V|=6, |E|=9, c=1 ⇒ 9 + 1 − 6 = <b>4</b>.</li>
+      </ul>
+    `
+  },
+  {
+    id: 14, section: 2, topic: 'graf', points: 2.5, type: 'cloze',
+    title: 'Teljes → Közvetlen megelőzési lista és AoA látszattevékenységek',
+    prompt: `
+      <p class="mb-2">Adott egy projekt <strong>teljes megelőzési listája</strong>. Szűrd ki a közvetett (tranzitív) megelőzőket, add meg a kért tevékenységek <strong>közvetlen megelőzőit</strong> (vesszővel elválasztva, pl. <code>A, B</code>), valamint határozd meg a minimális számú látszattevékenységet (dummy-t) tartalmazó AoA háló dummy-számát!</p>
+      <div class="overflow-x-auto my-2">
+        <table class="moodle-table max-w-md">
+          <thead><tr><th>Tevékenység</th><th>Teljes megelőzési lista</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>–</td></tr>
+            <tr><td><strong>B</strong></td><td>–</td></tr>
+            <tr><td><strong>C</strong></td><td>A</td></tr>
+            <tr><td><strong>D</strong></td><td>A, B</td></tr>
+            <tr><td><strong>E</strong></td><td>A, B, C, D</td></tr>
+            <tr><td><strong>F</strong></td><td>A, B, D</td></tr>
+            <tr><td><strong>G</strong></td><td>A, B, C, D, E, F</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `,
+    fields: [
+      { id: 'dir_d', label: 'D közvetlen megelőzői:', kind: 'set', correct: ['A', 'B'], placeholder: 'pl. A, B', points: 0.5 },
+      { id: 'dir_e', label: 'E közvetlen megelőzői:', kind: 'set', correct: ['C', 'D'], placeholder: 'pl. C, D', points: 0.5 },
+      { id: 'dir_f', label: 'F közvetlen megelőzői:', kind: 'set', correct: ['D'], placeholder: 'pl. D', points: 0.5 },
+      { id: 'dir_g', label: 'G közvetlen megelőzői:', kind: 'set', correct: ['E', 'F'], placeholder: 'pl. E, F', points: 0.5 },
+      { id: 'dummies', label: 'Minimális látszattevékenységek (dummy) száma az AoA hálóban:', kind: 'number', correct: 2, tol: 0, placeholder: 'db', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>D:</b> A és B függetlenek, egyik sem előzi meg a másikat ⇒ <b>A, B</b>.</li>
+        <li><b>E:</b> teljes lista {A, B, C, D}, de D megelőzői {A, B} (és C megelőzője A), így A és B közvetett ⇒ <b>C, D</b>.</li>
+        <li><b>F:</b> teljes lista {A, B, D}, de D megelőzői {A, B} ⇒ csak <b>D</b> marad!</li>
+        <li><b>G:</b> E lefedi C, D-t (és A, B-t), F lefedi D-t ⇒ csak <b>E, F</b> marad!</li>
+        <li><b>Minimális AoA háló (2 db dummy):</b> <code>1—A→2</code>, <code>1—B→3</code>, <b>1. dummy: <code>2⇢3</code></b> (mert C csak A-tól, D pedig A,B-től függ); <code>2—C→4</code>, <code>3—D→5</code>, <b>2. dummy: <code>5⇢4</code></b> (mert F csak D-től, E pedig C,D-től függ); <code>4—E→6</code>, <code>5—F→6</code>, <code>6—G→7</code>.</li>
+      </ul>
+    `
+  },
+  {
+    id: 15, section: 2, topic: 'halo', points: 5.0, type: 'cloze',
+    title: 'CPM időelemzés, kritikus csapda és mind a 6 tartalékidő',
+    prompt: `
+      <p>Adott a 6 csomópontos AoA projekt-háló (időtartamok napban megadva):</p>
+      ${svgQ15AoA()}
+      <p class="text-xs text-[var(--muted-foreground)] mb-3">Tevékenységek: <code>A(1→2): 6</code>, <code>B(1→3): 4</code>, <code>C(2→4): 7</code>, <code>D(2→5): 13</code>, <code>E(3→4): 3</code>, <code>F(3→5): 10</code>, <code>G(4→5): 4</code>, <code>H(5→6): 5</code>, <code>K(1→6): 18</code>.</p>
+    `,
+    fields: [
+      { id: 'tpt', label: 'Teljes projekt-átfutási idő (TPT, nap):', kind: 'number', correct: 24, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'cp', label: 'Kritikus út tevékenységei sorrendben (pl. A-C-G-H):', kind: 'seq', correct: 'A-D-H', placeholder: 'pl. A-D-H', points: 0.5 },
+      { id: 'let3', label: '3. csomópont legkésőbbi eseményideje (LET₃):', kind: 'number', correct: 9, tol: 0, placeholder: 'nap', points: 0.25 },
+      { id: 'eet4', label: '4. csomópont legkorábbi eseményideje (EET₄):', kind: 'number', correct: 13, tol: 0, placeholder: 'nap', points: 0.25 },
+      { id: 'let4', label: '4. csomópont legkésőbbi eseményideje (LET₄):', kind: 'number', correct: 15, tol: 0, placeholder: 'nap', points: 0.25 },
+      { id: 'k_crit', label: 'Kritikus tevékenység-e a K (1→6)?', kind: 'select', options: ['Igen', 'Nem'], correct: 'Nem', points: 0.25 },
+      { id: 'tf', label: 'E (3→4) Teljes tartalékideje (TF):', kind: 'number', correct: 8, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'ff', label: 'E (3→4) Szabad tartalékideje (FF):', kind: 'number', correct: 6, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'if_', label: 'E (3→4) Független tartalékideje (IF):', kind: 'number', correct: 1, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'cf', label: 'E (3→4) Feltételes tartalékideje (CF):', kind: 'number', correct: 3, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'eif', label: 'E (3→4) Korai közbeavatkozó tartalékideje (EIF):', kind: 'number', correct: 2, tol: 0, placeholder: 'nap', points: 0.5 },
+      { id: 'lif', label: 'E (3→4) Késői közbeavatkozó tartalékideje (LIF):', kind: 'number', correct: 5, tol: 0, placeholder: 'nap', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Csomópontidők (EET / LET, S = LET−EET):</b> <code>1: 0/0 (0)</code>, <code>2: 6/6 (0)</code>, <code>3: 4/9 (5)</code> [hátra: min(15−3, 19−10)=9], <code>4: 13/15 (2)</code> [előre: max(6+7, 4+3)=13; hátra: 19−4=15], <code>5: 19/19 (0)</code> [előre: max(6+13, 4+10, 13+4)=19], <code>6: 24/24 (0)</code>.</li>
+        <li><b>TPT = 24 nap</b>, <b>Kritikus út: A–D–H</b> (6 + 13 + 5 = 24).</li>
+        <li><b>K (1→6, D=18) csapda:</b> bár az 1. és 6. csomópont kritikus, TF(K) = 24 − 0 − 18 = 6 ≠ 0 ⇒ <b>Nem kritikus!</b></li>
+        <li><b>E (3→4, D=3) 6 tartalékideje</b> (EET₃=4, LET₃=9, EET₄=13, LET₄=15):
+          <code>TF = 15−4−3 = 8</code> | <code>FF = 13−4−3 = 6</code> | <code>IF = 13−9−3 = 1</code> | <code>CF = 15−9−3 = 3</code> | <code>EIF = TF−FF = S₄ = 2</code> | <code>LIF = TF−CF = S₃ = 5</code>.</li>
+      </ul>
+    `
+  },
+  {
+    id: 16, section: 2, topic: 'halo', points: 3.0, type: 'cloze',
+    title: 'PERT sztochasztikus ütemezés és valószínűség-számítás',
+    prompt: `
+      <p class="mb-2">Egy projekt hálója két párhuzamos főágból áll: az első ág négy sorba kapcsolt tevékenységből (<code>A → B → C → D</code>), a második ág egyetlen <code>M</code> tevékenységből áll (a projekt elejétől a végéig). Használd a fejlécben elérhető <strong>z-táblázatot</strong>!</p>
+      <div class="overflow-x-auto my-2">
+        <table class="moodle-table max-w-lg">
+          <thead><tr><th>Tevékenység</th><th>Útvonal</th><th class="text-center">Optimista (a)</th><th class="text-center">Legvalószínűbb (m)</th><th class="text-center">Pesszimista (b)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>1. ág (A→B→C→D)</td><td class="text-center">3</td><td class="text-center">6</td><td class="text-center">9</td></tr>
+            <tr><td><strong>B</strong></td><td>1. ág (A→B→C→D)</td><td class="text-center">4</td><td class="text-center">7</td><td class="text-center">16</td></tr>
+            <tr><td><strong>C</strong></td><td>1. ág (A→B→C→D)</td><td class="text-center">2</td><td class="text-center">5</td><td class="text-center">14</td></tr>
+            <tr><td><strong>D</strong></td><td>1. ág (A→B→C→D)</td><td class="text-center">4</td><td class="text-center">10</td><td class="text-center">28</td></tr>
+            <tr><td><strong>M</strong></td><td>2. ág (párhuzamos)</td><td class="text-center">10</td><td class="text-center">20</td><td class="text-center">30</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] mb-3 flex items-center gap-2 flex-wrap">
+        <span>A valószínűségeket <strong>százalékban (%), 2 tizedesjegyre</strong> kerekítve add meg (pl. <code>84,13</code>)!</span>
+        <button type="button" onclick="toggleZModal(true)" class="underline font-semibold text-[var(--link)] cursor-pointer">📊 z-táblázat megnyitása</button>
+      </div>
+    `,
+    fields: [
+      { id: 'etpt', label: 'A kritikus út várható projektideje E(TPT) (nap):', kind: 'number', correct: 32, tol: 0.05, placeholder: 'nap', points: 0.5 },
+      { id: 'vtpt', label: 'A kritikus út szórásnégyzete / varianciája V(TPT):', kind: 'number', correct: 25, tol: 0.05, placeholder: 'nap²', points: 0.5 },
+      { id: 'sigma', label: 'A kritikus út szórása σ(TPT) (nap):', kind: 'number', correct: 5, tol: 0.05, placeholder: 'nap', points: 0.5 },
+      { id: 'p38', label: 'P(TPT ≤ 38 nap) valószínűsége:', kind: 'percent', correct: 88.49, tol: 0.15, unit: '%', placeholder: 'pl. 88,49', points: 0.5 },
+      { id: 'p28', label: 'P(TPT ≤ 28 nap) valószínűsége:', kind: 'percent', correct: 21.19, tol: 0.15, unit: '%', placeholder: 'pl. 21,19', points: 0.5 },
+      { id: 'pband', label: 'P(28 ≤ TPT ≤ 38 nap) sáv-valószínűsége:', kind: 'percent', correct: 67.30, tol: 0.2, unit: '%', placeholder: 'pl. 67,30', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Tevékenységek várható ideje E = (a+4m+b)/6 és varianciája V = (b−a)²/36:</b><br>
+          <code>A: E=6, V=1</code> | <code>B: E=8, V=4</code> | <code>C: E=6, V=4</code> | <code>D: E=12, V=16</code> | <code>M: E=20</code> (nem kritikus, mert 20 &lt; 32).</li>
+        <li><b>Kritikus út (A–B–C–D):</b> E(TPT) = 6+8+6+12 = <b>32 nap</b>; V(TPT) = 1+4+4+16 = <b>25</b>; σ = √25 = <b>5 nap</b>.</li>
+        <li><b>P(TPT ≤ 38):</b> z = (38−32)/5 = +1,20 ⇒ Φ(1,20) = 0,8849 = <b>88,49%</b>.</li>
+        <li><b>P(TPT ≤ 28):</b> z = (28−32)/5 = −0,80 ⇒ Φ(−0,80) = 1 − Φ(0,80) = 1 − 0,7881 = 0,2119 = <b>21,19%</b>.</li>
+        <li><b>P(28 ≤ TPT ≤ 38):</b> 88,49% − 21,19% = <b>67,30%</b>.</li>
+      </ul>
+    `
+  },
+  {
+    id: 17, section: 2, topic: 'halo', points: 3.0, type: 'cloze',
+    title: 'PDM / MPM KK-transzformáció és ütemezhetőségi körvizsgálat',
+    prompt: `
+      <p class="mb-2">Adott 4 tevékenység: <strong>A (D = 5)</strong>, <strong>B (D = 8)</strong>, <strong>C (D = 6)</strong>, <strong>D (D = 7)</strong> az alábbi logikai kapcsolatokkal:</p>
+      <ol class="list-decimal pl-5 mb-3 space-y-1 text-sm">
+        <li><code>A → B</code>: <strong>min BK 3</strong></li>
+        <li><code>A → C</code>: <strong>min KB 10</strong></li>
+        <li><code>B → D</code>: <strong>min Kr 4</strong> <em>(kritikus köz = KK 4 és BB 4 együttesen)</em></li>
+        <li><code>A → D</code>: <strong>max BK 6</strong> <em>(A befejezése után legfeljebb 6 nappal el kell kezdődnie D-nek!)</em></li>
+      </ol>
+      <p class="text-xs text-[var(--muted-foreground)] mb-3">Alakítsd át az összes kapcsolatot <strong>minimális KK</strong> alakba (add meg az előjeles számértékeket, pl. <code>8</code> vagy <code>-11</code>), majd vizsgáld meg az <code>A → B → D → A</code> kört!</p>
+    `,
+    fields: [
+      { id: 'kk_ab', label: '1. A → B (min BK 3) egyenértékű minimális KK értéke (A → B irányban):', kind: 'kk', correct: 8, tol: 0, placeholder: 'pl. 8', points: 0.5 },
+      { id: 'kk_ac', label: '2. A → C (min KB 10) egyenértékű minimális KK értéke (A → C irányban):', kind: 'kk', correct: 4, tol: 0, placeholder: 'pl. 4', points: 0.5 },
+      { id: 'kk_bd', label: '3. B → D (min Kr 4) egyenértékű minimális KK értéke (B → D irányban):', kind: 'kk', correct: 5, tol: 0, placeholder: 'pl. 5', points: 0.5 },
+      { id: 'kk_da', label: '4. A → D (max BK 6) visszairányú (D → A) minimális KK értéke:', kind: 'kk', correct: -11, tol: 0, placeholder: 'negatív szám!', points: 0.5 },
+      { id: 'cycle', label: 'Az A → B → D → A irányított kör összsúlya a KK-gráfban:', kind: 'number', correct: 2, tol: 0, placeholder: 'előjeles szám', points: 0.5 },
+      { id: 'sched', label: 'Ütemezhető-e a projekt a fenti feltételekkel?', kind: 'select', options: ['Igen', 'Nem'], correct: 'Nem', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>A → B (min BK 3):</b> KK(x + D<sub>A</sub>) = KK(3 + 5) = <b>+8</b>.</li>
+        <li><b>A → C (min KB 10):</b> KK(x − D<sub>C</sub>) = KK(10 − 6) = <b>+4</b>.</li>
+        <li><b>B → D (min Kr 4):</b> mivel D<sub>B</sub> = 8 ≥ D<sub>D</sub> = 7, a BB feltétel dominál ⇒ KK(x + D<sub>B</sub> − D<sub>D</sub>) = KK(4 + 8 − 7) = <b>+5</b>.</li>
+        <li><b>A → D (max BK 6):</b> a maximális kapcsolat megfordítja a nyilat (<b>D → A</b>)! Szabály: KK(−x − D<sub>A</sub>) = KK(−6 − 5) = <b>−11</b>.</li>
+        <li><b>Körvizsgálat (A → B → D → A):</b> (+8) + (+5) + (−11) = <b>+2 &gt; 0</b> (pozitív kör a leghosszabb-út KK-gráfban / negatív kör a Bellman–Fordban) ⇒ ellentmondásos feltételek, <b>NEM ütemezhető!</b> (EST<sub>A</sub>=0 esetén EST<sub>D</sub> ≥ 13, de a max BK 6 miatt EST<sub>D</sub> ≤ 5+6 = 11 kellene!)</li>
+      </ul>
+    `
+  },
+  {
+    id: 18, section: 2, topic: 'halo', points: 3.0, type: 'cloze',
+    title: 'Crashing (Ütemezéstömörítés kötbérrel és párhuzamos utakkal)',
+    prompt: `
+      <p class="mb-2">Adott egy 5 tevékenységes projekt. A <strong>szerződéses határidő 14 hét</strong>, a késedelmi <strong>kötbér 7 M Ft/hét</strong>. Végezd el lépésről lépésre az ütemezéstömörítést az <strong>optimális (minimális) összköltségig (TK*)</strong>!</p>
+      <div class="overflow-x-auto my-2">
+        <table class="moodle-table max-w-xl">
+          <thead>
+            <tr><th>Tev.</th><th>Megelőző</th><th class="text-center">Normál idő (hét)</th><th class="text-center">Normál ktg. (M Ft)</th><th class="text-center">Roham idő (hét)</th><th class="text-center">Roham ktg. (M Ft)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>–</td><td class="text-center">7</td><td class="text-center">24</td><td class="text-center">5</td><td class="text-center">30</td></tr>
+            <tr><td><strong>B</strong></td><td>A</td><td class="text-center">6</td><td class="text-center">18</td><td class="text-center">4</td><td class="text-center">28</td></tr>
+            <tr><td><strong>C</strong></td><td>–</td><td class="text-center">9</td><td class="text-center">32</td><td class="text-center">6</td><td class="text-center">41</td></tr>
+            <tr><td><strong>D</strong></td><td>C</td><td class="text-center">7</td><td class="text-center">20</td><td class="text-center">5</td><td class="text-center">24</td></tr>
+            <tr><td><strong>E</strong></td><td>B, D</td><td class="text-center">4</td><td class="text-center">16</td><td class="text-center">2</td><td class="text-center">32</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `,
+    fields: [
+      { id: 'tpt0', label: 'Kiinduló (normál) projektidő TPT₀ (hét):', kind: 'number', correct: 20, tol: 0, placeholder: 'hét', points: 0.5 },
+      { id: 'tk0', label: 'Kiinduló (normál) összköltség TK₀ kötbérrel együtt (M Ft):', kind: 'number', correct: 152, tol: 0.05, placeholder: 'M Ft', points: 0.5 },
+      { id: 'pair_rate', label: 'Miután mindkét párhuzamos ág kritikussá válik, mennyi a legolcsóbb párhuzamos tevékenységpár együttes költségrátája (M Ft/hét)?', kind: 'number', correct: 6, tol: 0.05, placeholder: 'M Ft/hét', points: 0.5 },
+      { id: 'tpt_opt', label: 'Optimális (minimális összköltségű) projektidő TPT* (hét):', kind: 'number', correct: 15, tol: 0, placeholder: 'hét', points: 0.5 },
+      { id: 'crash_opt', label: 'Összes gyorsítási (többlet) költség az optimumban (M Ft):', kind: 'number', correct: 19, tol: 0.05, placeholder: 'M Ft', points: 0.5 },
+      { id: 'tk_opt', label: 'Minimális összköltség TK* (normál + gyorsítás + kötbér, M Ft):', kind: 'number', correct: 136, tol: 0.05, placeholder: 'M Ft', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Költségráták és max. rövidítés:</b> <code>A: Δ2, r=3</code> | <code>B: Δ2, r=5</code> | <code>C: Δ3, r=3</code> | <code>D: Δ2, r=2</code> | <code>E: Δ2, r=8</code>. Összes normál ktg. = 24+18+32+20+16 = <b>110 M Ft</b>.</li>
+        <li><b>0. lépés:</b> 1. ág (A–B) = 13 (+E: 17); 2. ág (C–D) = 16 (+E: <b>20 — kritikus</b>). Kötbér = (20−14)·7 = 42 ⇒ TK₀ = 110 + 42 = <b>152 M Ft</b>.</li>
+        <li><b>1. lépés:</b> <code>D (−2 hét, r=2 &lt; 7)</code>: 2. ág 16→14, TPT=18, gyorsítás +4, kötbér 28, TK=142.</li>
+        <li><b>2. lépés:</b> <code>C (−1 hét, r=3 &lt; 7)</code>: 2. ág 14→13, TPT=17 (most már mindkét ág kritikus!), gyorsítás 7, kötbér 21, TK=138.</li>
+        <li><b>3. lépés:</b> Mindkét ágat rövidíteni kell: <code>A(3) + C(3) = 6 &lt; 7</code> (2 héttel, mert A-ból 2, C-ből még 2 hét maradt!). Mindkét ág 13→11, <b>TPT* = 15 hét</b>, gyorsítás = 7 + 2·6 = <b>19 M Ft</b>, kötbér = 1·7 = 7 M Ft ⇒ <b>TK* = 110 + 19 + 7 = 136 M Ft</b>.</li>
+        <li><b>4. lépés:</b> A, C, D kimerült; mindkét ág közös csökkentésére már csak <code>E (r=8 &gt; 7)</code> maradt ⇒ nem éri meg tovább rövidíteni (TK 137-re nőne)!</li>
+      </ul>
+    `
+  },
+  {
+    id: 19, section: 2, topic: 'evm', points: 2.5, type: 'cloze',
+    title: 'Időkorlátos erőforrás-simítás négyzetösszeg-minimalizálással',
+    prompt: `
+      <p>Egy 8 napos projektben a már lekötött tevékenységek napi alapterhelése az 1–8. napokon: <code>[6, 5, 3, 2, 1, 4, 5, 4]</code> fő.</p>
+      ${svgQ19ResourceBars()}
+      <p class="mb-3">El kell helyeznünk még egy nem kritikus <strong>Y</strong> tevékenységet: időtartama <strong>3 nap</strong>, napi erőforrásigénye <strong>3 fő/nap</strong>, legkorábbi kezdése <code>ES = 1. nap</code> (1–3. nap), és <strong>4 nap szabad tartalékideje</strong> van (tehát <code>ES</code>, <code>ES+1</code>, <code>ES+2</code>, <code>ES+3</code>, <code>ES+4</code> pozíciókba helyezhető).</p>
+    `,
+    fields: [
+      { id: 'sq_base', label: 'Alapterhelés négyzetösszege (Σ R²_alap):', kind: 'number', correct: 132, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'sq_es0', label: 'Négyzetösszeg az ES pozícióban (1–3. nap):', kind: 'number', correct: 243, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'sq_es3', label: 'Négyzetösszeg az ES+3 pozícióban (4–6. nap):', kind: 'number', correct: 201, tol: 0, placeholder: 'egész szám', points: 0.5 },
+      { id: 'opt_pos', label: 'Optimális elhelyezési pozíció:', kind: 'select', options: ['ES', 'ES+1', 'ES+2', 'ES+3', 'ES+4'], correct: 'ES+2', points: 0.5 },
+      { id: 'sq_opt', label: 'Az optimális pozíció minimális négyzetösszege:', kind: 'number', correct: 195, tol: 0, placeholder: 'egész szám', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Alap:</b> 6²+5²+3²+2²+1²+4²+5²+4² = 36+25+9+4+1+16+25+16 = <b>132</b>.</li>
+        <li><b>ES (1–3. nap):</b> [9,8,6,2,1,4,5,4] ⇒ ΣR² = <b>243</b> (Δ = 111)</li>
+        <li><b>ES+1 (2–4. nap):</b> [6,8,6,5,1,4,5,4] ⇒ ΣR² = <b>219</b> (Δ = 87)</li>
+        <li><b>ES+2 (3–5. nap):</b> [6,5,6,5,4,4,5,4] ⇒ ΣR² = <b>195</b> (Δ = 63 ← <b>OPTIMUM!</b>)</li>
+        <li><b>ES+3 (4–6. nap):</b> [6,5,3,5,4,7,5,4] ⇒ ΣR² = <b>201</b> (Δ = 69)</li>
+        <li><b>ES+4 (5–7. nap):</b> [6,5,3,2,4,7,8,4] ⇒ ΣR² = <b>219</b> (Δ = 87)</li>
+      </ul>
+    `
+  },
+  {
+    id: 20, section: 2, topic: 'evm', points: 2.5, type: 'cloze',
+    title: 'Döntési fa kiértékelése (Rollback módszer)',
+    prompt: `
+      <p>Egy vállalat két beruházási alternatíva között dönt 10 éves időhorizontra (diszkontálás nélkül, az alábbi döntési fa alapján):</p>
+      ${svgQ20DecisionTree()}
+      <p class="text-xs text-[var(--muted-foreground)] mb-3">Minden érték millió forintban (M Ft) értendő; a beruházási/bővítési költségeket kiadásként le kell vonni a várható bevételekből!</p>
+    `,
+    fields: [
+      { id: 'net_full', label: '1. Teljes kapacitású gyár nettó várható értéke (M Ft):', kind: 'number', correct: 150, tol: 0.1, placeholder: 'M Ft', points: 0.5 },
+      { id: 'd2_exp', label: '2. A 2. döntési pontban a „Bővítés” ág nettó várható értéke (M Ft):', kind: 'number', correct: 380, tol: 0.1, placeholder: 'M Ft', points: 0.5 },
+      { id: 'd2_no', label: '3. A 2. döntési pontban a „Nem bővít” ág várható értéke (M Ft):', kind: 'number', correct: 300, tol: 0.1, placeholder: 'M Ft', points: 0.5 },
+      { id: 'net_mod', label: '4. A Moduláris gyár teljes nettó várható értéke (M Ft):', kind: 'number', correct: 180, tol: 0.1, placeholder: 'M Ft', points: 0.5 },
+      { id: 'best_alt', label: '5. Melyik az optimális beruházási döntés?', kind: 'select', options: ['Teljes kapacitású gyár', 'Moduláris gyár'], correct: 'Moduláris gyár', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Teljes gyár:</b> E(a) = 0,5·960 + 0,3·500 + 0,2·200 = 480+150+40 = 670 ⇒ Nettó = 670 − 520 = <b>150 M Ft</b>.</li>
+        <li><b>2. döntési pont (Moduláris, magas kezdeti keresletnél):</b><br>
+          – <i>Bővítés:</i> E(c) = 0,8·700 + 0,2·100 = 580 ⇒ Nettó = 580 − 200 = <b>380 M Ft</b>.<br>
+          – <i>Nem bővít:</i> E(d) = 0,8·350 + 0,2·100 = <b>300 M Ft</b>.<br>
+          Jobb opció: Bővítés (<b>380 M Ft</b>).</li>
+        <li><b>Moduláris gyár összesen:</b> E(b) = 0,6·(120 + 380) + 0,4·150 = 300 + 60 = 360 ⇒ Nettó = 360 − 180 = <b>180 M Ft</b>.</li>
+        <li><b>Optimális döntés:</b> mivel 180 &gt; 150, a <b>Moduláris gyár</b> a nyerő!</li>
+      </ul>
+    `
+  },
+  {
+    id: 21, section: 2, topic: 'evm', points: 2.0, type: 'cloze',
+    title: 'Pénzügyi értékelés (WACC, NPV, PI) és Kockázati EMV döntés',
+    prompt: `
+      <div class="space-y-2 mb-3">
+        <p><strong>1. rész (Pénzügyi értékelés):</strong> Egy beruházási projektet <strong>50% saját tőkéből</strong> (elvárt hozam: <code>14%</code>) és <strong>50% idegen tőkéből</strong> (költsége: <code>6%</code>) finanszíroznak. A kezdeti befektetés <code>F₀ = 250 M Ft</code>, a várható pénzáramok az 1. év végén <code>F₁ = 110 M Ft</code>, a 2. év végén <code>F₂ = 242 M Ft</code>.</p>
+        <p><strong>2. rész (Kockázat):</strong> Egy azonosított kockázati esemény bekövetkezési valószínűsége <code>30%</code>, becsült pénzügyi kára <code>200 M Ft</code>. Egy megelőző intézkedés költsége <code>CM = 75 M Ft</code>.</p>
+      </div>
+    `,
+    fields: [
+      { id: 'wacc', label: 'Alternatívaköltség (WACC):', kind: 'percent', correct: 10, tol: 0.05, unit: '%', placeholder: 'pl. 10', points: 0.5 },
+      { id: 'npv', label: 'A projekt Nettó Jelenértéke (NPV, M Ft):', kind: 'number', correct: 50, tol: 0.1, placeholder: 'M Ft', points: 0.5 },
+      { id: 'pi', label: 'A projekt Jövedelmezőségi Indexe (PI = NPV / F₀):', kind: 'number', correct: 0.20, tol: 0.01, placeholder: 'pl. 0,20', points: 0.5 },
+      { id: 'emv_dec', label: 'Kvantitatív kockázati döntés (EMV vs. CM alapján):', kind: 'select', options: ['Mérséklés', 'Elfogadás'], correct: 'Elfogadás', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>WACC:</b> 0,5 · 14% + 0,5 · 6% = 7% + 3% = <b>10%</b>.</li>
+        <li><b>NPV:</b> −250 + 110 / 1,1 + 242 / 1,1² = −250 + 100 + 200 = <b>50 M Ft</b> (&gt; 0, elfogadható).</li>
+        <li><b>PI:</b> NPV / F₀ = 50 / 250 = <b>0,20</b>.</li>
+        <li><b>Kockázat (EMV vs. CM):</b> EMV = 0,30 · 200 = 60 M Ft. Mivel CM (75 M Ft) &gt; EMV (60 M Ft), a megelőzés drágább a várható kárnál ⇒ <b>Elfogadás</b>!</li>
+      </ul>
+    `
+  },
+  {
+    id: 22, section: 2, topic: 'evm', points: 5.0, type: 'cloze',
+    title: 'Kombinált MPM + Időelszámolásos EVM + Earned Schedule (Példatár 12.24. stílus)',
+    prompt: `
+      <p>Adott egy 5 tevékenységes projekt MPM (AoN) hálóterve a tevékenységek időtartamával (hét) és tervezett összráfordításával (mó = munkaóra). A tervezett ráfordítások a korai ütemezés (ASAP) szerint egyenletesen oszlanak el az egyes tevékenységek hetei között.</p>
+      ${svgQ22MPM()}
+      <p class="mt-2 mb-1 font-semibold">A 8. hét végén (<code>AT = 8</code>) mért tényleges állapot:</p>
+      <div class="overflow-x-auto my-2">
+        <table class="moodle-table max-w-xl">
+          <thead><tr><th>Tevékenység</th><th class="text-center">Terv ráfordítás (R, mó)</th><th class="text-center">Tényleges ráfordítás (AC, mó)</th><th class="text-center">Készültség (%)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong> (D=4)</td><td class="text-center">80</td><td class="text-center">88</td><td class="text-center">100%</td></tr>
+            <tr><td><strong>B</strong> (D=5)</td><td class="text-center">100</td><td class="text-center">102</td><td class="text-center">85%</td></tr>
+            <tr><td><strong>C</strong> (D=3)</td><td class="text-center">90</td><td class="text-center">105</td><td class="text-center">100%</td></tr>
+            <tr><td><strong>D</strong> (D=4)</td><td class="text-center">120</td><td class="text-center">30</td><td class="text-center">15%</td></tr>
+            <tr><td><strong>E</strong> (D=5)</td><td class="text-center">150</td><td class="text-center">0</td><td class="text-center">0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] mb-3">Tizedes számokat 2 tizedesjegyre kerekítve add meg (pl. <code>0,91</code> vagy <code>642,86</code>).</p>
+    `,
+    fields: [
+      { id: 'mpm_tpt', label: 'Teljes projektidő TPT (hét):', kind: 'number', correct: 13, tol: 0, placeholder: 'hét', points: 0.5 },
+      { id: 'mpm_cp', label: 'Kritikus út tevékenységei (pl. A-B-D):', kind: 'seq', correct: 'A-C-E', placeholder: 'pl. A-C-E', points: 0.5 },
+      { id: 'pv8', label: '8. hét végére tervezett érték PV(8) (mó):', kind: 'number', correct: 300, tol: 0.1, placeholder: 'mó', points: 0.5 },
+      { id: 'ev', label: 'Megtermelt érték EV (mó):', kind: 'number', correct: 273, tol: 0.1, placeholder: 'mó', points: 0.5 },
+      { id: 'ac', label: 'Tényleges ráfordítás AC (mó):', kind: 'number', correct: 325, tol: 0.1, placeholder: 'mó', points: 0.5 },
+      { id: 'spi', label: 'Ütemterv-teljesítmény index SPI = EV / PV:', kind: 'number', correct: 0.91, tol: 0.01, placeholder: 'pl. 0,91', points: 0.5 },
+      { id: 'cpi', label: 'Költségteljesítmény index CPI = EV / AC:', kind: 'number', correct: 0.84, tol: 0.01, placeholder: 'pl. 0,84', points: 0.5 },
+      { id: 'cr_color', label: 'Kritikus arány (CR = CPI·SPI) jelzőlámpa-besorolása:', kind: 'select', options: ['Zöld (≥ 1,0)', 'Sárga (0,8 – 1,0)', 'Piros (< 0,8)'], correct: 'Piros (< 0,8)', points: 0.5 },
+      { id: 'eac3', label: 'Előrejelzett teljes ráfordítás EAC₃ = BAC / CPI (mó):', kind: 'number', correct: 642.86, tol: 0.25, placeholder: 'mó', points: 0.5 },
+      { id: 'es', label: 'Lipke-féle Earned Schedule ES (hét):', kind: 'number', correct: 7.10, tol: 0.02, placeholder: 'pl. 7,10', points: 0.5 }
+    ],
+    explanation: `
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>MPM időelemzés [ES, EF] / [LS, LF]:</b><br>
+          <code>A: [0,4] / [0,4] (TF=0)</code> | <code>B: [2,7] / [4,9] (TF=2)</code> (A KK2) | <code>C: [3,6] / [3,6] (TF=0)</code> (A KB6 ⇒ EF≥6 ⇒ ES=3) | <code>D: [7,11] / [9,13] (TF=2)</code> (max(7, 6+4−4)=7) | <code>E: [8,13] / [8,13] (TF=0)</code> (max(6+2, 7+3−5)=8).<br>
+          <b>TPT = 13 hét</b>, <b>Kritikus út: A–C–E</b>.</li>
+        <li><b>Heti ráták &amp; PV:</b> A: 20/hét (1–4.), B: 20/hét (3–7.), C: 30/hét (4–6.), D: 30/hét (8–11.), E: 30/hét (9–13.).<br>
+          <code>PV(7)</code> = 80 + 100 + 90 = <b>270 mó</b>; <code>PV(8)</code> = 270 + 1·30 (D 8. hete) = <b>300 mó</b>. (BAC = 540 mó.)</li>
+        <li><b>EV és AC:</b> EV = 80·1 + 100·0,85 + 90·1 + 120·0,15 + 150·0 = 80+85+90+18 = <b>273 mó</b>; AC = 88+102+105+30+0 = <b>325 mó</b>.</li>
+        <li><b>Mutatók:</b> SPI = 273/300 = <b>0,91</b> (Sárga); CPI = 273/325 = <b>0,84</b> (Sárga); CR = 0,91·0,84 = <b>0,7644 &lt; 0,8 ⇒ Piros!</b></li>
+        <li><b>EAC₃:</b> 540 / 0,84 = <b>642,86 mó</b>.</li>
+        <li><b>Earned Schedule (ES):</b> PV(7)=270 ≤ EV=273 &lt; PV(8)=300 ⇒ ES = 7 + (273−270)/(300−270) = 7 + 3/30 = <b>7,10 hét</b> (SV(t) = −0,90 hét, SPI(t) = 0,8875).</li>
+      </ul>
+    `
+  }
+];
+
+// =====================================================================
+//  APPLICATION STATE
+// =====================================================================
+const STATE = {
+  phase: 'start',       // 'start' | 'active' | 'summary' | 'review'
+  viewMode: 'single',   // 'single' | 'all'
+  timeLimitMin: 75,     // 75 | 60 | 0 (unlimited)
+  secondsLeft: 75 * 60,
+  elapsedSec: 0,
+  timerPaused: false,
+  timerHandle: null,
+  currentIdx: 0,
+  answers: {},          // { [qId]: value }
+  flags: {},            // { [qId]: boolean }
+  reviewFilter: 'all',  // 'all' | 'wrong' | 'correct' | 'flagged'
+  results: null,
+  zTab: 'cdf'
+};
+
+const TOTAL_POINTS = QUESTIONS.reduce((s, q) => s + q.points, 0); // 45.00
+
+// =====================================================================
+//  PARSING & GRADING ENGINE (Moodle-authentic with Hungarian support)
+// =====================================================================
+function parseHuNumber(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+  if (!s) return NaN;
+  // Normalize unicode minus and Hungarian decimal comma
+  s = s.replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+  // Strip common trailing units (%, M Ft/hét, nap², nap, hét, M Ft, eFt, mó, fő, db)
+  s = s.replace(/(mft\/hét|mft\/het|eft\/hét|eft\/het|ft\/hét|ft\/het|nap²|nap2|%|mft|eft|ft|mó|mo|fő|fo|nap|hét|het|db)$/i, '');
+  return Number(s);
+}
+
+function parseKKNumber(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+  if (!s) return NaN;
+  s = s.replace(/^(min\s*)?kk\s*/i, '').replace(/[()]/g, '').trim();
+  return parseHuNumber(s);
+}
+
+function normalizeSeq(raw) {
+  if (!raw) return '';
+  return String(raw)
+    .toUpperCase()
+    .replace(/→|->|–|—|,|;|\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function normalizeSet(raw) {
+  if (!raw) return [];
+  const cleaned = String(raw).toUpperCase().replace(/[^A-Z]/g, ' ').trim();
+  if (!cleaned) return [];
+  return Array.from(new Set(cleaned.split(/\s+/))).sort();
+}
+
+function gradeField(field, rawVal) {
+  const empty = rawVal === undefined || rawVal === null || String(rawVal).trim() === '';
+  if (empty) return { correct: false, empty: true };
+
+  if (field.kind === 'select') {
+    return { correct: String(rawVal) === String(field.correct), empty: false };
+  }
+  if (field.kind === 'number') {
+    const num = parseHuNumber(rawVal);
+    if (Number.isNaN(num)) return { correct: false, empty: false };
+    return { correct: Math.abs(num - field.correct) <= (field.tol ?? 0.01), empty: false };
+  }
+  if (field.kind === 'kk') {
+    const num = parseKKNumber(rawVal);
+    if (Number.isNaN(num)) return { correct: false, empty: false };
+    return { correct: Math.abs(num - field.correct) <= (field.tol ?? 0), empty: false };
+  }
+  if (field.kind === 'percent') {
+    const num = parseHuNumber(rawVal);
+    if (Number.isNaN(num)) return { correct: false, empty: false };
+    const directMatch = Math.abs(num - field.correct) <= (field.tol ?? 0.15);
+    const ratioMatch = num > 0 && num <= 1.0 && Math.abs(num * 100 - field.correct) <= (field.tol ?? 0.15);
+    return { correct: directMatch || ratioMatch, empty: false };
+  }
+  if (field.kind === 'seq') {
+    return { correct: normalizeSeq(rawVal) === normalizeSeq(field.correct), empty: false };
+  }
+  if (field.kind === 'set') {
+    const got = normalizeSet(rawVal);
+    const exp = [...field.correct].map(x => x.toUpperCase()).sort();
+    return { correct: got.length === exp.length && got.every((v, i) => v === exp[i]), empty: false };
+  }
+  return { correct: false, empty: false };
+}
+
+function gradeQuestion(q) {
+  const ans = STATE.answers[q.id];
+  if (q.type === 'radio' || q.type === 'tf') {
+    const ok = ans === q.correct;
+    return { earned: ok ? q.points : 0, max: q.points, status: ok ? 'correct' : 'wrong', details: {} };
+  }
+  if (q.type === 'multi') {
+    const chosen = Array.isArray(ans) ? ans : [];
+    const correctSet = new Set(q.correct);
+    const wrongTotal = q.options.length - q.correct.length;
+    let frac = 0;
+    for (const c of chosen) {
+      if (correctSet.has(c)) frac += 1 / q.correct.length;
+      else frac -= 1 / Math.max(1, wrongTotal);
+    }
+    frac = Math.max(0, Math.min(1, frac));
+    const earned = Math.round(frac * q.points * 100) / 100;
+    const status = earned >= q.points - 0.001 ? 'correct' : (earned > 0 ? 'partial' : 'wrong');
+    return { earned, max: q.points, status, details: {} };
+  }
+  if (q.type === 'matching') {
+    const map = ans && typeof ans === 'object' ? ans : {};
+    let hits = 0;
+    const details = {};
+    for (const p of q.pairs) {
+      const ok = map[p.id] === p.correct;
+      details[p.id] = ok;
+      if (ok) hits++;
+    }
+    const earned = Math.round((hits / q.pairs.length) * q.points * 100) / 100;
+    const status = hits === q.pairs.length ? 'correct' : (hits > 0 ? 'partial' : 'wrong');
+    return { earned, max: q.points, status, details };
+  }
+  if (q.type === 'cloze') {
+    const map = ans && typeof ans === 'object' ? ans : {};
+    let earned = 0;
+    let hits = 0;
+    const details = {};
+    for (const f of q.fields) {
+      const g = gradeField(f, map[f.id]);
+      details[f.id] = g;
+      if (g.correct) {
+        earned += f.points;
+        hits++;
+      }
+    }
+    earned = Math.round(earned * 100) / 100;
+    const status = hits === q.fields.length ? 'correct' : (hits > 0 ? 'partial' : 'wrong');
+    return { earned, max: q.points, status, details };
+  }
+  return { earned: 0, max: q.points, status: 'wrong', details: {} };
+}
+
+function getAnswerCompletion(q) {
+  const ans = STATE.answers[q.id];
+  if (q.type === 'radio' || q.type === 'tf') {
+    return ans ? 'answered' : 'empty';
+  }
+  if (q.type === 'multi') {
+    return Array.isArray(ans) && ans.length > 0 ? 'answered' : 'empty';
+  }
+  if (q.type === 'matching') {
+    const map = ans && typeof ans === 'object' ? ans : {};
+    const filled = q.pairs.filter(p => map[p.id] && map[p.id] !== '').length;
+    if (filled === 0) return 'empty';
+    return filled === q.pairs.length ? 'answered' : 'partial';
+  }
+  if (q.type === 'cloze') {
+    const map = ans && typeof ans === 'object' ? ans : {};
+    const filled = q.fields.filter(f => map[f.id] !== undefined && String(map[f.id]).trim() !== '').length;
+    if (filled === 0) return 'empty';
+    return filled === q.fields.length ? 'answered' : 'partial';
+  }
+  return 'empty';
+}
+
+function formatNumHu(n, dec = 2) {
+  return Number(n).toFixed(dec).replace('.', ',');
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function getGradeInfo(pct) {
+  if (pct >= 85) return { grade: '5 (Jeles)', cls: 'text-[var(--success)]', msg: 'Kiváló felkészültség — magabiztosan mehetsz a 2. ZH-ra!' };
+  if (pct >= 70) return { grade: '4 (Jó)', cls: 'text-[var(--success)]', msg: 'Erős eredmény! Nézd át a hibás részek mintamegoldásait a tökéleteshez.' };
+  if (pct >= 55) return { grade: '3 (Közepes)', cls: 'text-[var(--warning)]', msg: 'Stabil alap, de néhány számítási/elméleti témát még érdemes begyakorolni.' };
+  if (pct >= 40) return { grade: '2 (Elégséges)', cls: 'text-[var(--warning)]', msg: 'Megvan a minimumszint, de éles ZH előtt mindenképp gyakorold a gyengébb modulokat!' };
+  return { grade: '1 (Elégtelen)', cls: 'text-[var(--error)]', msg: '40% alatt — fókuszálj először a nagy pontértékű számítási típusokra (CPM, PERT, MPM, EVM)!' };
+}
+
+// =====================================================================
+//  TIMER & ACTIONS
+// =====================================================================
+function startTimer() {
+  stopTimer();
+  STATE.timerHandle = setInterval(() => {
+    if (STATE.phase !== 'active' && STATE.phase !== 'summary') return;
+    if (STATE.timerPaused) return;
+    STATE.elapsedSec++;
+    if (STATE.timeLimitMin > 0) {
+      STATE.secondsLeft--;
+      if (STATE.secondsLeft <= 0) {
+        STATE.secondsLeft = 0;
+        confirmFinishExam();
+        return;
+      }
+    }
+    const el = document.getElementById('timer-readout');
+    if (el) {
+      el.textContent = STATE.timeLimitMin > 0 ? formatTime(STATE.secondsLeft) : formatTime(STATE.elapsedSec);
+      if (STATE.timeLimitMin > 0 && STATE.secondsLeft <= 300) {
+        el.classList.add('text-[var(--error)]');
+      }
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (STATE.timerHandle) {
+    clearInterval(STATE.timerHandle);
+    STATE.timerHandle = null;
+  }
+}
+
+function startExam() {
+  STATE.phase = 'active';
+  STATE.currentIdx = 0;
+  STATE.answers = {};
+  STATE.flags = {};
+  STATE.results = null;
+  STATE.elapsedSec = 0;
+  STATE.secondsLeft = STATE.timeLimitMin * 60;
+  STATE.timerPaused = false;
+  STATE.reviewFilter = 'all';
+  startTimer();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function togglePauseTimer() {
+  STATE.timerPaused = !STATE.timerPaused;
+  render();
+}
+
+function setAnswerRadio(qId, val) {
+  if (STATE.phase !== 'active') return;
+  STATE.answers[qId] = val;
+  render();
+}
+
+function toggleAnswerMulti(qId, val) {
+  if (STATE.phase !== 'active') return;
+  const cur = Array.isArray(STATE.answers[qId]) ? [...STATE.answers[qId]] : [];
+  const idx = cur.indexOf(val);
+  if (idx >= 0) cur.splice(idx, 1);
+  else cur.push(val);
+  STATE.answers[qId] = cur;
+  render();
+}
+
+function setAnswerMap(qId, key, val, shouldRerender = false) {
+  if (STATE.phase !== 'active') return;
+  if (!STATE.answers[qId] || typeof STATE.answers[qId] !== 'object') {
+    STATE.answers[qId] = {};
+  }
+  STATE.answers[qId][key] = val;
+  if (shouldRerender) {
+    render();
+  } else {
+    updateNavAndProgressOnly();
+  }
+}
+
+function toggleFlag(qId) {
+  STATE.flags[qId] = !STATE.flags[qId];
+  render();
+}
+
+function jumpToQuestion(idx) {
+  toggleMobileNav(false);
+  if (STATE.phase === 'summary') {
+    STATE.phase = 'active';
+    STATE.currentIdx = idx;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (STATE.phase === 'review') {
+    STATE.reviewFilter = 'all';
+    render();
+    setTimeout(() => {
+      const el = document.getElementById(`q-card-${QUESTIONS[idx].id}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+    return;
+  }
+  STATE.currentIdx = idx;
+  if (STATE.viewMode === 'single') {
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    render();
+    setTimeout(() => {
+      const el = document.getElementById(`q-card-${QUESTIONS[idx].id}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  }
+}
+
+function goSummary() {
+  STATE.phase = 'summary';
+  toggleMobileNav(false);
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToAttempt() {
+  STATE.phase = 'active';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openConfirmModal() {
+  const unanswered = QUESTIONS.filter(q => getAnswerCompletion(q) === 'empty').length;
+  const partial = QUESTIONS.filter(q => getAnswerCompletion(q) === 'partial').length;
+  const warnEl = document.getElementById('confirm-warning');
+  if (unanswered > 0 || partial > 0) {
+    const parts = [];
+    if (unanswered > 0) parts.push(`<strong>${unanswered}</strong> teljesen üres kérdés`);
+    if (partial > 0) parts.push(`<strong>${partial}</strong> részben kitöltött számítási feladat`);
+    warnEl.innerHTML = `Figyelem: még maradt ${parts.join(' és ')}.`;
+    warnEl.classList.remove('hidden');
+  } else {
+    warnEl.classList.add('hidden');
+  }
+  const m = document.getElementById('confirm-modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeConfirmModal() {
+  const m = document.getElementById('confirm-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function confirmFinishExam() {
+  closeConfirmModal();
+  stopTimer();
+  const perQuestion = {};
+  let earnedTotal = 0;
+  for (const q of QUESTIONS) {
+    const res = gradeQuestion(q);
+    perQuestion[q.id] = res;
+    earnedTotal += res.earned;
+  }
+  earnedTotal = Math.round(earnedTotal * 100) / 100;
+  const byTopic = TOPICS.map(t => {
+    const qs = QUESTIONS.filter(q => q.topic === t.id);
+    const max = qs.reduce((s, q) => s + q.points, 0);
+    const earned = Math.round(qs.reduce((s, q) => s + perQuestion[q.id].earned, 0) * 100) / 100;
+    return { ...t, earned, max, pct: max > 0 ? (earned / max) * 100 : 0 };
+  });
+  STATE.results = {
+    perQuestion,
+    earnedTotal,
+    maxTotal: TOTAL_POINTS,
+    pct: (earnedTotal / TOTAL_POINTS) * 100,
+    byTopic
+  };
+  STATE.phase = 'review';
+  STATE.reviewFilter = 'all';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetToStart() {
+  stopTimer();
+  STATE.phase = 'start';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setViewMode(mode) {
+  STATE.viewMode = mode;
+  render();
+}
+
+function setReviewFilter(f) {
+  STATE.reviewFilter = f;
+  render();
+}
+
+function toggleMobileNav(show) {
+  const m = document.getElementById('mobile-nav-modal');
+  if (show) {
+    document.getElementById('mobile-nav-content').innerHTML = renderNavigatorInner();
+    m.classList.remove('hidden');
+  } else {
+    m.classList.add('hidden');
+  }
+}
+
+// Live update navigator and question meta without losing input focus while typing!
+function updateNavAndProgressOnly() {
+  const answeredCount = QUESTIONS.filter(q => getAnswerCompletion(q) === 'answered').length;
+  const prog = document.getElementById('progress-pill');
+  if (prog) prog.textContent = `Kitöltve: ${answeredCount} / ${QUESTIONS.length}`;
+  const navDesk = document.getElementById('desktop-nav-inner');
+  if (navDesk) navDesk.innerHTML = renderNavigatorInner();
+  for (const q of QUESTIONS) {
+    const st = document.getElementById(`q-status-${q.id}`);
+    if (st) {
+      const c = getAnswerCompletion(q);
+      st.textContent = c === 'answered' ? 'Válasz mentve' : (c === 'partial' ? 'Részben kitöltve' : 'Még nincs megválaszolva');
+    }
+  }
+}
+
+// =====================================================================
+//  BUILT-IN STANDARD NORMAL (Z) TABLE MODAL
+// =====================================================================
+function normalCdf(z) {
+  const sign = z < 0 ? -1 : 1;
+  const x = Math.abs(z) / Math.SQRT2;
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const t = 1 / (1 + p * x);
+  const erf = sign * (1 - (((((a5*t + a4)*t) + a3)*t + a2)*t + a1)*t * Math.exp(-x*x));
+  return 0.5 * (1 + erf);
+}
+
+function toggleZModal(show) {
+  const m = document.getElementById('z-modal');
+  if (show) {
+    renderZTable();
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  } else {
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+}
+
+function setZTab(tab) {
+  STATE.zTab = tab;
+  document.getElementById('z-tab-cdf').className = tab === 'cdf' ? 'btn-primary text-xs px-3 py-1.5' : 'btn-secondary text-xs px-3 py-1.5';
+  document.getElementById('z-tab-tail').className = tab === 'tail' ? 'btn-primary text-xs px-3 py-1.5' : 'btn-secondary text-xs px-3 py-1.5';
+  renderZTable();
+}
+
+function renderZTable() {
+  const isTail = STATE.zTab === 'tail';
+  const cols = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  let html = `<p class="mb-2 text-[var(--muted-foreground)]">${isTail
+    ? 'A táblázat a <strong>felső farok</strong> értékeit adja meg: <strong>1 − Φ(z) = P(Z ≥ z)</strong> (z növekedésével csökken).'
+    : 'A táblázat a standard normális <strong>eloszlásfüggvényt</strong> adja meg: <strong>Φ(z) = P(Z ≤ z)</strong> (z növekedésével nő).'}</p>`;
+  html += `<table class="moodle-table font-mono tabular-nums text-xs"><thead><tr><th>z</th>`;
+  for (const c of cols) html += `<th class="text-center">,0${c}</th>`;
+  html += `</tr></thead><tbody>`;
+  for (let row = 0; row <= 25; row++) {
+    const zBase = row / 10;
+    html += `<tr><td class="font-bold bg-[var(--sidebar)]">${zBase.toFixed(1).replace('.', ',')}</td>`;
+    for (const c of cols) {
+      const z = zBase + c / 100;
+      const val = isTail ? (1 - normalCdf(z)) : normalCdf(z);
+      html += `<td class="text-center">${val.toFixed(4).replace('.', ',')}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('z-table-container').innerHTML = html;
+}
+
+// =====================================================================
+//  RENDERING HELPERS
+// =====================================================================
+function escHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderNavigatorInner() {
+  const isReview = STATE.phase === 'review';
+  const makeGrid = (qs) => qs.map(q => {
+    const idx = QUESTIONS.indexOf(q);
+    const isCur = STATE.phase === 'active' && STATE.viewMode === 'single' && STATE.currentIdx === idx;
+    let stateClass = '';
+    let stripMark = '';
+    if (isReview && STATE.results) {
+      const r = STATE.results.perQuestion[q.id];
+      if (r.status === 'correct') { stateClass = 'state-correct'; stripMark = '✓'; }
+      else if (r.status === 'partial') { stateClass = 'state-review-partial'; stripMark = '½'; }
+      else { stateClass = 'state-wrong'; stripMark = '✕'; }
+    } else {
+      const c = getAnswerCompletion(q);
+      if (c === 'answered') stateClass = 'state-answered';
+      else if (c === 'partial') stateClass = 'state-partial';
+    }
+    const flagged = STATE.flags[q.id] ? `<span class="nav-flag-corner" title="Megjelölt kérdés"></span>` : '';
+    return `
+      <button type="button" onclick="jumpToQuestion(${idx})" class="nav-btn ${stateClass} ${isCur ? 'is-current' : ''}" title="${q.id}. kérdés (${formatNumHu(q.points)} pont)">
+        ${flagged}
+        <span>${q.id}</span>
+        <span class="nav-strip">${stripMark}</span>
+      </button>`;
+  }).join('');
+
+  const sec1 = QUESTIONS.filter(q => q.section === 1);
+  const sec2 = QUESTIONS.filter(q => q.section === 2);
+
+  return `
+    <div class="space-y-4">
+      <div>
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">I. Elméleti teszt (1–12) · 14 p</div>
+        <div class="grid grid-cols-6 gap-1.5">${makeGrid(sec1)}</div>
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">II. Számítási blokk (13–22) · 31 p</div>
+        <div class="grid grid-cols-5 gap-1.5">${makeGrid(sec2)}</div>
+      </div>
+      <div class="pt-3 border-t border-[var(--border)] space-y-2 text-xs">
+        ${isReview ? `
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--success)"></span> Teljes pontszám</div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--warning)"></span> Részpont</div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--error)"></span> 0 pont / hibás</div>
+          <button type="button" onclick="resetToStart()" class="btn-primary w-full text-xs mt-2">Új próbálkozás indítása</button>
+        ` : `
+          <div class="flex items-center gap-2 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:color-mix(in srgb, var(--muted-foreground) 45%, var(--card))"></span> Kitöltve</div>
+          <div class="flex items-center gap-2 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:color-mix(in srgb, var(--warning) 50%, var(--card))"></span> Részben kitöltve</div>
+          <div class="flex items-center gap-2 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--error)"></span> Megjelölt (⚑)</div>
+          <button type="button" onclick="goSummary()" class="btn-primary w-full text-xs mt-2">Próbálkozás befejezése…</button>
+        `}
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q) {
+  const isReview = STATE.phase === 'review';
+  const res = isReview && STATE.results ? STATE.results.perQuestion[q.id] : null;
+  const comp = getAnswerCompletion(q);
+  const flagged = !!STATE.flags[q.id];
+
+  let statusText = comp === 'answered' ? 'Válasz mentve' : (comp === 'partial' ? 'Részben kitöltve' : 'Még nincs megválaszolva');
+  let scoreText = `Pontszám: ${formatNumHu(q.points)}`;
+  let metaAccent = '';
+  if (isReview && res) {
+    statusText = res.status === 'correct' ? 'Helyes' : (res.status === 'partial' ? 'Részben helyes' : 'Helytelen');
+    scoreText = `Elért pont: ${formatNumHu(res.earned)} / ${formatNumHu(res.max)}`;
+    metaAccent = res.status === 'correct' ? 'status-correct' : (res.status === 'partial' ? 'status-partial' : 'status-wrong');
+  }
+
+  let bodyHtml = `<div class="mb-4 leading-relaxed">${q.prompt}</div>`;
+
+  // --- RADIO / TRUE-FALSE ---
+  if (q.type === 'radio' || q.type === 'tf') {
+    const val = STATE.answers[q.id];
+    const letters = ['a', 'b', 'c', 'd', 'e'];
+    bodyHtml += `<div class="space-y-2">`;
+    q.options.forEach((opt, i) => {
+      const checked = val === opt.id;
+      let extraClass = checked ? 'is-selected' : '';
+      let badge = '';
+      if (isReview) {
+        if (opt.id === q.correct) {
+          extraClass = 'status-correct';
+          badge = `<span class="ml-auto text-xs font-bold text-[var(--success)] shrink-0">✓ Helyes</span>`;
+        } else if (checked && opt.id !== q.correct) {
+          extraClass = 'status-wrong';
+          badge = `<span class="ml-auto text-xs font-bold text-[var(--error)] shrink-0">✕ Te választottad</span>`;
+        }
+      }
+      bodyHtml += `
+        <label class="option-row ${extraClass}">
+          <input type="radio" name="q_${q.id}" value="${opt.id}" ${checked ? 'checked' : ''} ${isReview ? 'disabled' : ''}
+            onchange="setAnswerRadio(${q.id}, '${opt.id}')" class="mt-1 accent-[var(--primary)] shrink-0" />
+          <span class="min-w-0">${q.type === 'radio' ? `<strong class="mr-1">${letters[i]})</strong>` : ''}${opt.text}</span>
+          ${badge}
+        </label>`;
+    });
+    bodyHtml += `</div>`;
+  }
+
+  // --- MULTI-SELECT (CHECKBOX) ---
+  if (q.type === 'multi') {
+    const chosen = Array.isArray(STATE.answers[q.id]) ? STATE.answers[q.id] : [];
+    const correctSet = new Set(q.correct);
+    bodyHtml += `<div class="space-y-2">`;
+    q.options.forEach((opt, i) => {
+      const checked = chosen.includes(opt.id);
+      let extraClass = checked ? 'is-selected' : '';
+      let badge = '';
+      if (isReview) {
+        if (correctSet.has(opt.id) && checked) {
+          extraClass = 'status-correct';
+          badge = `<span class="ml-auto text-xs font-bold text-[var(--success)] shrink-0">✓ Helyes</span>`;
+        } else if (correctSet.has(opt.id) && !checked) {
+          extraClass = 'status-partial';
+          badge = `<span class="ml-auto text-xs font-bold text-[var(--warning)] shrink-0">! Kimaradt (igaz)</span>`;
+        } else if (!correctSet.has(opt.id) && checked) {
+          extraClass = 'status-wrong';
+          badge = `<span class="ml-auto text-xs font-bold text-[var(--error)] shrink-0">✕ Hamis (levonás)</span>`;
+        }
+      }
+      bodyHtml += `
+        <label class="option-row ${extraClass}">
+          <input type="checkbox" ${checked ? 'checked' : ''} ${isReview ? 'disabled' : ''}
+            onchange="toggleAnswerMulti(${q.id}, '${opt.id}')" class="mt-1 accent-[var(--primary)] shrink-0" />
+          <span class="min-w-0">${opt.text}</span>
+          ${badge}
+        </label>`;
+    });
+    bodyHtml += `</div>`;
+  }
+
+  // --- MATCHING (DROPDOWNS) ---
+  if (q.type === 'matching') {
+    const map = STATE.answers[q.id] && typeof STATE.answers[q.id] === 'object' ? STATE.answers[q.id] : {};
+    bodyHtml += `<div class="space-y-3">`;
+    q.pairs.forEach(p => {
+      const curVal = map[p.id] || '';
+      const ok = isReview && res ? res.details[p.id] : null;
+      const cls = isReview ? (ok ? 'input-correct' : 'input-wrong') : '';
+      bodyHtml += `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+          <div class="md:col-span-4 font-semibold text-sm">${p.label}</div>
+          <div class="md:col-span-8">
+            <select ${isReview ? 'disabled' : ''} onchange="setAnswerMap(${q.id}, '${p.id}', this.value, true)"
+              class="input-field w-full ${cls}">
+              <option value="">— Válassz… —</option>
+              ${q.choices.map(ch => `<option value="${escHtml(ch)}" ${curVal === ch ? 'selected' : ''}>${escHtml(ch)}</option>`).join('')}
+            </select>
+            ${isReview && !ok ? `<div class="text-xs mt-1 text-[var(--success)]"><strong>Helyes válasz:</strong> ${escHtml(p.correct)}</div>` : ''}
+          </div>
+        </div>`;
+    });
+    bodyHtml += `</div>`;
+  }
+
+  // --- CLOZE (EMBEDDED NUMERICAL / SHORT ANSWER / SELECT) ---
+  if (q.type === 'cloze') {
+    const map = STATE.answers[q.id] && typeof STATE.answers[q.id] === 'object' ? STATE.answers[q.id] : {};
+    bodyHtml += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+    q.fields.forEach(f => {
+      const curVal = map[f.id] ?? '';
+      const g = isReview && res ? res.details[f.id] : null;
+      const cls = isReview ? (g && g.correct ? 'input-correct' : 'input-wrong') : '';
+      const expectedStr = f.kind === 'set'
+        ? f.correct.join(', ')
+        : (f.kind === 'percent' ? `${String(f.correct).replace('.', ',')}%`
+          : (typeof f.correct === 'number' ? String(f.correct).replace('.', ',') : f.correct));
+      const fullSpan = f.label.length > 68 ? 'sm:col-span-2' : '';
+
+      let ctrlHtml = '';
+      if (f.kind === 'select') {
+        ctrlHtml = `
+          <select ${isReview ? 'disabled' : ''} onchange="setAnswerMap(${q.id}, '${f.id}', this.value, true)" class="input-field w-full ${cls}">
+            <option value="">— Válassz… —</option>
+            ${f.options.map(op => `<option value="${escHtml(op)}" ${curVal === op ? 'selected' : ''}>${escHtml(op)}</option>`).join('')}
+          </select>`;
+      } else {
+        ctrlHtml = `
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${escHtml(curVal)}" ${isReview ? 'disabled' : ''}
+              placeholder="${escHtml(f.placeholder || '')}"
+              oninput="setAnswerMap(${q.id}, '${f.id}', this.value, false)"
+              class="input-field w-full font-mono tabular-nums ${cls}" />
+            ${f.unit ? `<span class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0">${f.unit}</span>` : ''}
+          </div>`;
+      }
+
+      bodyHtml += `
+        <div class="${fullSpan} p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <label class="text-xs font-medium leading-snug">${f.label}</label>
+            <span class="text-xs text-[var(--muted-foreground)] shrink-0 tabular-nums">(${formatNumHu(f.points)} p)</span>
+          </div>
+          ${ctrlHtml}
+          ${isReview ? `
+            <div class="text-xs flex items-center justify-between gap-2 pt-0.5">
+              ${g && g.correct
+                ? `<span class="font-semibold text-[var(--success)]">✓ Helyes (+${formatNumHu(f.points)} p)</span>`
+                : `<span class="font-semibold text-[var(--error)]">✕ Helyes: <span class="font-mono text-[var(--success)]">${escHtml(expectedStr)}</span></span>`}
+            </div>` : ''}
+        </div>`;
+    });
+    bodyHtml += `</div>`;
+  }
+
+  // --- REVIEW EXPLANATION BOX ---
+  if (isReview && res) {
+    const fbClass = res.status === 'correct' ? 'status-correct' : (res.status === 'partial' ? 'status-partial' : 'status-wrong');
+    bodyHtml += `
+      <div class="mt-4 p-3.5 rounded-lg text-xs leading-relaxed ${fbClass}">
+        <div class="font-bold text-sm mb-1.5">Mintamegoldás és indoklás</div>
+        <div>${q.explanation}</div>
+      </div>`;
+  }
+
+  return `
+    <section id="q-card-${q.id}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      <!-- Moodle Left Question Meta Box -->
+      <div class="md:col-span-3 moodle-q-meta ${metaAccent} rounded-lg p-3 text-xs space-y-1.5">
+        <div class="flex items-center justify-between md:block">
+          <div class="font-bold text-sm">${q.id}. kérdés</div>
+          <div id="q-status-${q.id}" class="text-[var(--muted-foreground)] font-medium">${statusText}</div>
+        </div>
+        <div class="font-mono tabular-nums font-semibold">${scoreText}</div>
+        <div class="text-[var(--muted-foreground)]">${q.section === 1 ? 'Elmélet' : 'Számítás'}</div>
+        <button type="button" onclick="toggleFlag(${q.id})"
+          class="inline-flex items-center gap-1.5 pt-1 text-xs font-medium cursor-pointer ${flagged ? 'text-[var(--error)]' : 'text-[var(--link)]'}">
+          <span>${flagged ? '⚑ Megjelölés eltávolítása' : '⚐ Kérdés megjelölése'}</span>
+        </button>
+      </div>
+
+      <!-- Moodle Right Question Body Box -->
+      <div class="md:col-span-9 moodle-q-body rounded-lg p-4 min-w-0">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[var(--card-border)]">
+          <h2 class="font-bold text-sm sm:text-base">${q.title}</h2>
+          <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
+            ${q.type === 'radio' ? 'Egyválasztós' : q.type === 'multi' ? 'Többválasztós' : q.type === 'tf' ? 'Igaz / Hamis' : q.type === 'matching' ? 'Párosítás' : 'Kitöltős (Cloze)'}
+          </span>
+        </div>
+        ${bodyHtml}
+      </div>
+    </section>`;
+}
+
+// =====================================================================
+//  TOP-LEVEL SCREENS: START, ACTIVE, SUMMARY, REVIEW
+// =====================================================================
+function renderStartScreen() {
+  return `
+  <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center gap-1.5">
+      <span>BME GTK MVT</span><span>/</span><span>Projektmenedzsment (GAIN)</span><span>/</span><span class="font-semibold text-[var(--foreground)]">2. Zárthelyi dolgozat (PróbaZH)</span>
+    </div>
+
+    <div class="surface-card rounded-xl p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
+        <div>
+          <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full mb-2 moodle-info-box text-[var(--primary)]">Moodle Teszt Szimulátor</span>
+          <h1 class="text-xl sm:text-2xl font-bold">Projektmenedzsment — 2. ZH PróbaZH</h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">Dr. Sebestyén Zoltán előadásanyagai (1b–5.pdf) és a Példatár (2., 10–12., 14. fej.) alapján összeállított, vadonatúj kérdéssor.</p>
+        </div>
+        <div class="text-right font-mono tabular-nums">
+          <div class="text-2xl font-bold text-[var(--primary)]">45,00 p</div>
+          <div class="text-xs text-[var(--muted-foreground)]">22 kérdés</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div class="surface-content rounded-lg p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">I. Elméleti teszt</div>
+          <div class="font-bold text-base mt-0.5">12 kérdés · 14,00 pont</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Egy- és többválasztós, Igaz/Hamis, párosítás, RACI hibakeresés</div>
+        </div>
+        <div class="surface-content rounded-lg p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">II. Számítási blokk</div>
+          <div class="font-bold text-base mt-0.5">10 feladat · 31,00 pont</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Gráfok, AoA, CPM+6 tartalék, PERT, PDM KK, Crashing, Simítás, Döntési fa, NPV/EMV, MPM+EVM+ES</div>
+        </div>
+        <div class="surface-content rounded-lg p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Ajánlott felszerelés</div>
+          <div class="font-bold text-base mt-0.5">Papír + toll + számológép</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Beépített standard normális (z) táblázat a fejlécben (Φ(z) és 1−Φ(z))</div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Időkeret beállítása</label>
+          <div class="flex flex-wrap gap-2">
+            ${[
+              [75, '75 perc (Éles 2. ZH)'],
+              [60, '60 perc (Gyorsított)'],
+              [0, 'Időkorlát nélkül']
+            ].map(([m, lbl]) => `
+              <button type="button" onclick="STATE.timeLimitMin=${m}; render();"
+                class="${STATE.timeLimitMin === m ? 'btn-primary' : 'btn-secondary'} text-xs px-3 py-1.5">${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Megjelenítés</label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="STATE.viewMode='single'; render();"
+              class="${STATE.viewMode === 'single' ? 'btn-primary' : 'btn-secondary'} text-xs px-3 py-1.5">Moodle lapozós (1 kérdés/oldal)</button>
+            <button type="button" onclick="STATE.viewMode='all'; render();"
+              class="${STATE.viewMode === 'all' ? 'btn-primary' : 'btn-secondary'} text-xs px-3 py-1.5">Összes kérdés egy oldalon</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="moodle-info-box rounded-lg p-3.5 text-xs space-y-1">
+        <div class="font-bold">Tudnivalók a válaszok megadásához (Moodle-kompatibilis):</div>
+        <ul class="list-disc pl-5 space-y-0.5 text-[var(--muted-foreground)]">
+          <li>Tizedes elválasztóként a magyar vessző (<code>0,91</code>) és a pont (<code>0.91</code>) egyaránt elfogadott.</li>
+          <li>Útvonalaknál (pl. <code>A-D-H</code>) és halmazoknál (pl. <code>C, D</code>) a kis/nagybetűk és elválasztójelek rugalmasan kiértékelődnek.</li>
+          <li>Többválasztós kérdéseknél a valós Moodle-hez hasonlóan a helyes jelölések részpontot adnak, a tévesek levonnak (min. 0 pont).</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleZModal(true)" class="btn-secondary text-xs">📊 z-táblázat előnézete</button>
+          <button type="button" onclick="toggleTheme()" class="btn-secondary text-xs">${document.documentElement.classList.contains('dark') ? '☀️ Világos mód' : '🌙 Sötét mód'}</button>
+        </div>
+        <button type="button" onclick="startExam()" class="btn-primary text-sm px-6 py-2.5">Teszt megkezdése →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderTopBar() {
+  const isReview = STATE.phase === 'review';
+  const answeredCount = QUESTIONS.filter(q => getAnswerCompletion(q) === 'answered').length;
+  const timerWarn = !isReview && STATE.timeLimitMin > 0 && STATE.secondsLeft <= 300;
+  return `
+  <header class="sticky top-0 z-30 surface-sidebar border-x-0 border-t-0 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="font-bold text-sm truncate">PM 2. ZH — Moodle PróbaZH</span>
+        ${!isReview ? `<span id="progress-pill" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono tabular-nums">Kitöltve: ${answeredCount} / ${QUESTIONS.length}</span>` : ''}
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        ${!isReview ? `
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-mono tabular-nums">
+            <span class="text-[var(--muted-foreground)]">${STATE.timeLimitMin > 0 ? 'Hátralévő:' : 'Eltelt:'}</span>
+            <span id="timer-readout" class="font-bold ${timerWarn ? 'text-[var(--error)]' : ''}">${STATE.timeLimitMin > 0 ? formatTime(STATE.secondsLeft) : formatTime(STATE.elapsedSec)}</span>
+            <button type="button" onclick="togglePauseTimer()" class="ml-1 text-[var(--link)] underline cursor-pointer" title="Időzítő szüneteltetése">${STATE.timerPaused ? '▶' : '⏸'}</button>
+          </div>
+          <button type="button" onclick="setViewMode(STATE.viewMode === 'single' ? 'all' : 'single')" class="btn-secondary text-xs px-2.5 py-1 hidden sm:inline-block">
+            ${STATE.viewMode === 'single' ? 'Összes egyben' : 'Lapozós nézet'}
+          </button>
+        ` : `
+          <span class="text-xs font-bold px-2.5 py-1 rounded-md status-correct font-mono tabular-nums">
+            Eredmény: ${formatNumHu(STATE.results.earnedTotal)} / ${formatNumHu(STATE.results.maxTotal)} p (${formatNumHu(STATE.results.pct, 1)}%)
+          </span>
+        `}
+        <button type="button" onclick="toggleZModal(true)" class="btn-secondary text-xs px-2.5 py-1">📊 z-táblázat</button>
+        <button type="button" onclick="toggleTheme()" class="btn-secondary text-xs px-2.5 py-1" title="Világos / Sötét téma">${document.documentElement.classList.contains('dark') ? '☀️' : '🌙'}</button>
+        <button type="button" onclick="toggleMobileNav(true)" class="btn-secondary text-xs px-2.5 py-1 lg:hidden">Navigátor</button>
+      </div>
+    </div>
+  </header>`;
+}
+
+function renderActiveScreen() {
+  const qsToRender = STATE.viewMode === 'single' ? [QUESTIONS[STATE.currentIdx]] : QUESTIONS;
+  const idx = STATE.currentIdx;
+  return `
+  ${renderTopBar()}
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <main class="lg:col-span-9 space-y-5 min-w-0">
+      ${STATE.timerPaused ? `
+        <div class="status-partial rounded-lg p-3 text-xs flex items-center justify-between gap-2">
+          <span>⏸ Az időzítő jelenleg szünetel.</span>
+          <button type="button" onclick="togglePauseTimer()" class="btn-secondary text-xs py-1 px-2.5">Folytatás ▶</button>
+        </div>` : ''}
+
+      ${qsToRender.map(q => renderQuestionCard(q)).join('')}
+
+      <!-- Moodle Page Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border)]">
+        ${STATE.viewMode === 'single' ? `
+          <button type="button" onclick="jumpToQuestion(${Math.max(0, idx - 1)})" ${idx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''} class="btn-secondary text-xs">
+            ← Előző oldal
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">${idx + 1} / ${QUESTIONS.length}</span>
+          ${idx < QUESTIONS.length - 1 ? `
+            <button type="button" onclick="jumpToQuestion(${idx + 1})" class="btn-primary text-xs">
+              Következő oldal →
+            </button>
+          ` : `
+            <button type="button" onclick="goSummary()" class="btn-primary text-xs">
+              Próbálkozás befejezése… →
+            </button>
+          `}
+        ` : `
+          <span class="text-xs text-[var(--muted-foreground)]">Minden kérdés megjelenítve (1–22)</span>
+          <button type="button" onclick="goSummary()" class="btn-primary text-xs px-5 py-2">
+            Próbálkozás befejezése és leadás →
+          </button>
+        `}
+      </div>
+    </main>
+
+    <!-- Desktop Sticky Moodle Navigator -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-16 surface-sidebar rounded-xl p-4">
+      <div class="font-bold text-sm pb-2.5 mb-3 border-b border-[var(--border)]">Teszt navigáció</div>
+      <div id="desktop-nav-inner">${renderNavigatorInner()}</div>
+    </aside>
+  </div>`;
+}
+
+function renderSummaryScreen() {
+  const answered = QUESTIONS.filter(q => getAnswerCompletion(q) === 'answered').length;
+  const partial = QUESTIONS.filter(q => getAnswerCompletion(q) === 'partial').length;
+  const empty = QUESTIONS.filter(q => getAnswerCompletion(q) === 'empty').length;
+  return `
+  ${renderTopBar()}
+  <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="surface-card rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold">Összegzés a próbálkozásról</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Ellenőrizd a leadás előtt, hogy minden kérdésre válaszoltál-e!</p>
+        </div>
+        <div class="flex gap-2 text-xs font-mono">
+          <span class="px-2 py-1 rounded bg-[var(--content)] border border-[var(--border)]">Kitöltve: <strong>${answered}</strong></span>
+          ${partial > 0 ? `<span class="px-2 py-1 rounded status-partial">Részben: <strong>${partial}</strong></span>` : ''}
+          ${empty > 0 ? `<span class="px-2 py-1 rounded status-wrong">Üres: <strong>${empty}</strong></span>` : ''}
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="moodle-table">
+          <thead>
+            <tr>
+              <th class="w-16">Kérdés</th>
+              <th>Témakör / Cím</th>
+              <th class="w-20 text-center">Pont</th>
+              <th class="w-40">Állapot</th>
+              <th class="w-20 text-center">Ugrás</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${QUESTIONS.map((q, idx) => {
+              const c = getAnswerCompletion(q);
+              const stLabel = c === 'answered'
+                ? `<span class="text-[var(--success)] font-semibold">Válasz mentve</span>`
+                : c === 'partial'
+                  ? `<span class="text-[var(--warning)] font-semibold">Részben kitöltve</span>`
+                  : `<span class="text-[var(--error)] font-semibold">Még nincs megválaszolva</span>`;
+              return `
+                <tr>
+                  <td class="font-bold font-mono">${q.id}. ${STATE.flags[q.id] ? '<span class="text-[var(--error)]">⚑</span>' : ''}</td>
+                  <td>${q.title}</td>
+                  <td class="text-center font-mono tabular-nums">${formatNumHu(q.points)}</td>
+                  <td>${stLabel}</td>
+                  <td class="text-center"><button type="button" onclick="jumpToQuestion(${idx})" class="text-xs text-[var(--link)] underline font-medium cursor-pointer">Megnyitás</button></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+        <button type="button" onclick="backToAttempt()" class="btn-secondary text-sm">← Vissza a próbálkozáshoz</button>
+        <button type="button" onclick="openConfirmModal()" class="btn-primary text-sm px-6 py-2.5">Összes leadása és befejezés</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderReviewScreen() {
+  const r = STATE.results;
+  const g = getGradeInfo(r.pct);
+  const fullCount = QUESTIONS.filter(q => r.perQuestion[q.id].status === 'correct').length;
+  const issueCount = QUESTIONS.length - fullCount;
+  const flagCount = QUESTIONS.filter(q => STATE.flags[q.id]).length;
+
+  const filtered = QUESTIONS.filter(q => {
+    const st = r.perQuestion[q.id].status;
+    if (STATE.reviewFilter === 'wrong') return st !== 'correct';
+    if (STATE.reviewFilter === 'correct') return st === 'correct';
+    if (STATE.reviewFilter === 'flagged') return !!STATE.flags[q.id];
+    return true;
+  });
+
+  const weakTopics = r.byTopic.filter(t => t.pct < 65);
+
+  return `
+  ${renderTopBar()}
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <main class="lg:col-span-9 space-y-5 min-w-0">
+      <!-- Moodle Review Summary Card -->
+      <div class="surface-card rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Próbálkozás kiértékelése</span>
+            <h1 class="text-xl sm:text-2xl font-bold mt-0.5">Elért eredmény: <span class="${g.cls} font-mono tabular-nums">${formatNumHu(r.earnedTotal)} / ${formatNumHu(r.maxTotal)} pont (${formatNumHu(r.pct, 1)}%)</span></h1>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1">${g.msg}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-[var(--muted-foreground)]">Tájékoztató jegy</div>
+            <div class="text-xl font-bold ${g.cls}">${g.grade}</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="moodle-table text-xs sm:text-sm">
+            <tbody>
+              <tr><th class="w-44">Állapot</th><td>Befejezve (kiértékelve)</td></tr>
+              <tr><th>Felhasznált idő</th><td class="font-mono tabular-nums">${Math.floor(STATE.elapsedSec / 60)} perc ${STATE.elapsedSec % 60} másodperc</td></tr>
+              <tr><th>Összpontszám</th><td class="font-mono tabular-nums font-bold">${formatNumHu(r.earnedTotal)} / ${formatNumHu(r.maxTotal)} pont (${formatNumHu(r.pct, 1)}%)</td></tr>
+              <tr><th>Hibátlan / Részpont / 0 p</th><td><strong>${fullCount}</strong> hibátlan · <strong>${QUESTIONS.filter(q => r.perQuestion[q.id].status === 'partial').length}</strong> részpont · <strong>${QUESTIONS.filter(q => r.perQuestion[q.id].status === 'wrong').length}</strong> hibás</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Topic Breakdown -->
+        <div class="space-y-2.5 pt-2">
+          <h2 class="font-bold text-sm">Témakörönkénti bontás</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${r.byTopic.map(t => {
+              const barColor = t.pct >= 75 ? 'var(--success)' : (t.pct >= 50 ? 'var(--warning)' : 'var(--error)');
+              return `
+                <div class="surface-content rounded-lg p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold truncate" title="${t.name}">${t.name}</span>
+                    <span class="font-mono tabular-nums shrink-0">${formatNumHu(t.earned)} / ${formatNumHu(t.max)} p (${Math.round(t.pct)}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--border);">
+                    <div class="h-full rounded-full" style="width:${Math.min(100, t.pct)}%; background:${barColor};"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          ${weakTopics.length > 0 ? `
+            <div class="status-partial rounded-lg p-3 text-xs mt-2">
+              <strong>Ismétlésre javasolt anyagok a felkészülési mappádból:</strong>
+              ${weakTopics.map(t => `<span class="inline-block mr-2 mt-1 font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${t.doc}</span>`).join('')}
+            </div>` : ''}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <div class="flex flex-wrap gap-1.5">
+            ${[
+              ['all', `Összes (${QUESTIONS.length})`],
+              ['wrong', `Hibás / Részpont (${issueCount})`],
+              ['correct', `Hibátlan (${fullCount})`],
+              ['flagged', `Megjelöltek (${flagCount})`]
+            ].map(([f, lbl]) => `
+              <button type="button" onclick="setReviewFilter('${f}')"
+                class="${STATE.reviewFilter === f ? 'btn-primary' : 'btn-secondary'} text-xs px-3 py-1.5">${lbl}</button>
+            `).join('')}
+          </div>
+          <button type="button" onclick="resetToStart()" class="btn-primary text-xs px-4 py-1.5">↻ Új próbálkozás</button>
+        </div>
+      </div>
+
+      <!-- Filtered Questions with Worked Solutions -->
+      ${filtered.length > 0
+        ? filtered.map(q => renderQuestionCard(q)).join('')
+        : `<div class="surface-card rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">Nincs a szűrőnek megfelelő kérdés.</div>`}
+    </main>
+
+    <!-- Desktop Sticky Review Navigator -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-16 surface-sidebar rounded-xl p-4">
+      <div class="font-bold text-sm pb-2.5 mb-3 border-b border-[var(--border)]">Eredmény navigátor</div>
+      <div id="desktop-nav-inner">${renderNavigatorInner()}</div>
+    </aside>
+  </div>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (STATE.phase === 'start') app.innerHTML = renderStartScreen();
+  else if (STATE.phase === 'active') app.innerHTML = renderActiveScreen();
+  else if (STATE.phase === 'summary') app.innerHTML = renderSummaryScreen();
+  else if (STATE.phase === 'review') app.innerHTML = renderReviewScreen();
+}
+
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+  try {
+    localStorage.setItem('pm_zh2_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+  } catch (_) {}
+  render();
+}
+
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem('pm_zh2_theme');
+    if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (_) {}
+})();
+
+// Initial render
+render();
+</script>
+</body>
+</html>
